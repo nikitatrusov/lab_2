@@ -36,7 +36,10 @@ void render_map(Level *level_test, Player *Nikra) {
 
 
 //Рендер подменю времени
-void render_time_menu(GameState *game) {
+void render_time_menu() {
+
+    int subCall = 0;
+
     printf("\n \n====== Меню =====\n"
            "[0] Выход\n"
            "[1] Посмотреть часы\n"
@@ -45,19 +48,19 @@ void render_time_menu(GameState *game) {
                "\n \n"
         );
 
-    int activeCall = ask_state_menu("Выбери действие: \n");
+    subCall = ask_state_menu("Выбери действие: ");
 
-    switch(activeCall) {
+    switch(subCall) {
         case 0:
             break;
         case 1:
-            time_showcase(*game);
+            time_showcase(game);
             break;
         case 2:
-            time_advance(game);
+            time_advance(&game);
             break;
-        case 8:
-            time_sleep(game, Nikra);
+        case 3:
+            time_sleep(&game, Nikra);
             break;
         default:
             break;
@@ -67,13 +70,44 @@ void render_time_menu(GameState *game) {
 
 //Рендер подменю инвентаря
 void render_inventory_menu() {
+
+    int subCall = 0;
+
     printf("\n \n====== Меню =====\n"
            "[0] Выход\n"
            "[1] Посмотреть инвентарь\n"
            "[2] Положить предмет в слот\n"
            "[3] Выбросить предмет\n"
-           "[4] Показать любимый ресурс\n"
            "[4] Найти предмет в инвентаре\n"
+           "[5] Показать индексы предметов\n"
+           "[6] Показать любимый ресурс\n"
                "\n \n"
         );
+    
+    subCall = ask_state_menu("Выбери действие: ");
+
+    switch(subCall) {
+        case 0:
+            break;
+        case 1:
+            inventory_showcase(game);
+            break;
+        case 2:
+            inventory_item_add(&game);
+            break;
+        case 3: 
+            inventory_slot_clean(&game);
+            break;
+        case 4:
+            inventory_item_search_via_name(game);
+            break;
+        case 5:
+            items_index_showcase();
+            break;
+        case 6: 
+            inventory_favorite_item_showcase(game);
+            break;
+        default:
+            break;
+        }
 }

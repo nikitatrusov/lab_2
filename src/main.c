@@ -31,6 +31,7 @@ int main() {
                "[0] Выход\n"
                "[1] Инвентарь\n"
                "[2] Время\n"
+               "[3] Отправиться в приключение\n"
                "\n \n"
         );
 
@@ -45,11 +46,10 @@ int main() {
                 render_inventory_menu();
                 break;
             case 2:
-                //render_time_menu(&game);
+                render_time_menu();
                 break;
-            case 8:
-                printf("Привет, %s", Nikra->player_name);
-                character_showcase();
+            case 3:
+                begin_journey(&level_test, Nikra, &game);
                 break;
             default:
                 break;
