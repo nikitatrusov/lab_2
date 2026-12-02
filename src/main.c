@@ -49,7 +49,7 @@ int main() {
                 render_time_menu();
                 break;
             case 3:
-                begin_journey(&level_test, Nikra, &game);
+                begin_journey(&Level_tower, Nikra, &game);
                 break;
             default:
                 break;

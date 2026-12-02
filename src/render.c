@@ -10,25 +10,25 @@
 
 
 //Рендер интерфейса игрока
-void render_hud(GameState *game, Player *Nikra, Level *level_test) {
+void render_hud(GameState *game, Player *Nikra, Level *Level_tower) {
     printf("\nHP: %i/%2i | Выносливость: %d/%2d | Золото: %3i | Этаж: %4i | Время: %02i:00\n", 
             Nikra->cur_health, Nikra->max_health,
             Nikra->cur_stamina, Nikra->max_stamina,
             Nikra->gold,
-            level_test->floor_number,
+            Level_tower->floor_number,
             game->current_hour
         );
 }
 
 
 //Рендер карты в приключении
-void render_map(Level *level_test, Player *Nikra) {
-    for (int y = 0; y < level_test->height; y++) {
-        for ( int x = 0; x < level_test->width; x++) {
+void render_map(Level *Level_tower, Player *Nikra) {
+    for (int y = 0; y < Level_tower->height; y++) {
+        for ( int x = 0; x < Level_tower->width; x++) {
             if (x == Nikra->playerX && y == Nikra->playerY)
                 putchar('@');
             else
-                putchar(level_test->mapLocation[y][x]);
+                putchar(Level_tower->mapLocation[y][x]);
         }
         putchar('\n');
     }

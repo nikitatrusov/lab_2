@@ -7,8 +7,8 @@ typedef struct Player Player;
 typedef struct Level Level;
 
 
-void render_hud(GameState *game, Player *Nikra, Level *level_test);
-void render_map(Level *level_test, Player *Nikra);
+void render_hud(GameState *game, Player *Nikra, Level *Level_tower);
+void render_map(Level *Level_tower, Player *Nikra);
 void render_time_menu();
 void render_inventory_menu();
 

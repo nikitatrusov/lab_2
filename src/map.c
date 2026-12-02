@@ -11,7 +11,7 @@
 #include <string.h>
 
 
-Level level_test = {
+Level Level_tower = {
     .width = 10,
     .height = 10,
     .floor_number = 1
@@ -35,13 +35,13 @@ int journey_check(GameState game, Player *Nikra) {
 }
 
 
-void free_map(Level *level_test) {
-    if (level_test->mapLocation != NULL) {
-        for (int i = 0; i < level_test->height; i++) {
-            free(level_test->mapLocation[i]);
+void free_map(Level *Level_tower) {
+    if (Level_tower->mapLocation != NULL) {
+        for (int i = 0; i < Level_tower->height; i++) {
+            free(Level_tower->mapLocation[i]);
         }
-        free(level_test->mapLocation);
-        level_test->mapLocation = NULL;
+        free(Level_tower->mapLocation);
+        Level_tower->mapLocation = NULL;
     }
 }
 
@@ -64,83 +64,95 @@ int journey_evacuation_check(GameState *game, Player *Nikra) {
 }
 
 
-int generate_map(Level *level_test, Player *Nikra) {
-    if (level_test->mapLocation != NULL) {
-        for (int i = 0; i < level_test->height; i++) {
-            free(level_test->mapLocation[i]);
+int generate_map(Level *Level_tower, Player *Nikra) {
+
+
+    if (Level_tower->mapLocation != NULL) {
+        for (int i = 0; i < Level_tower->height; i++) {
+            free(Level_tower->mapLocation[i]);
         }
-        free(level_test->mapLocation);
-        level_test->mapLocation = NULL;
+        free(Level_tower->mapLocation);
+        free(Level_tower->entities);
+        Level_tower->mapLocation = NULL;
     }
 
-    level_test->mapLocation = (char**)calloc(level_test->height, sizeof(char*));
+    Level_tower->mapLocation = (char**)calloc(Level_tower->height, sizeof(char*));
+    Level_tower->entities = (Entity*)calloc(MAX_ENTITIES, sizeof(Entity));
 
-    if (level_test->mapLocation == NULL) {
+    if (Level_tower->mapLocation == NULL) {
         printf("Что- то пошло не так\n");
         return 1;
     }
 
-    for (int i = 0; i < level_test->height; i++) {
-        level_test->mapLocation[i] = (char*)calloc(level_test->width, sizeof(char));
+    if (Level_tower->entities == NULL) {
+        printf("Что- то пошло не так\n");
+        return 1;
     }
-    //level_test->mapLocation = calloc(level_test->width * level_test->height, 1);
 
-    for (int y = 0; y < level_test->height; y++) {
-        for ( int x = 0; x < level_test->width; x++) {
-            if (x == 0 || y == 0 || x == level_test->width-1 || y == level_test->height-1)
-                level_test->mapLocation[y][x] = '#';
+
+
+
+    for (int i = 0; i < Level_tower->height; i++) {
+        Level_tower->mapLocation[i] = (char*)calloc(Level_tower->width, sizeof(char));
+    }
+    //Level_tower->mapLocation = calloc(Level_tower->width * Level_tower->height, 1);
+
+    for (int y = 0; y < Level_tower->height; y++) {
+        for ( int x = 0; x < Level_tower->width; x++) {
+            if (x == 0 || y == 0 || x == Level_tower->width-1 || y == Level_tower->height-1)
+                Level_tower->mapLocation[y][x] = '#';
             else
-                level_test->mapLocation[y][x] = '.';
+                Level_tower->mapLocation[y][x] = '.';
         }
     }
 
-    for (int y = 1; y < level_test->height-1; y++) {
-        for ( int x = 1; x < level_test->width-1; x++) {
-            int tileId = x + y * level_test->width;
+    for (int y = 1; y < Level_tower->height-1; y++) {
+        for ( int x = 1; x < Level_tower->width-1; x++) {
+            int tileId = x + y * Level_tower->width;
             if (randRange(rand_gen_min, rand_gen_max) < T_chance)
-                level_test->mapLocation[y][x] = 'T';
+                Level_tower->mapLocation[y][x] = 'T';
             if (randRange(rand_gen_min, rand_gen_max) < C_chance)
-                level_test->mapLocation[y][x] = 'C';
+                Level_tower->mapLocation[y][x] = 'C';
         }
     }
 
-    level_test->mapLocation[Nikra->playerY][Nikra->playerX] = 'D'; //Лестница на выход
+    Level_tower->mapLocation[Nikra->playerY][Nikra->playerX] = 'D'; //Лестница на выход
 
     int ux, uy, tries = 0;
     do {
-        ux = 1 + rand() % (level_test->width - 2);
-        uy = 1 + rand() % (level_test->height - 2);
+        ux = 1 + rand() % (Level_tower->width - 2);
+        uy = 1 + rand() % (Level_tower->height - 2);
         tries++;
-    } while (level_test->mapLocation[uy][ux] != '.' && tries < 100);
-    level_test->mapLocation[uy][ux] = 'U';
+    } while (Level_tower->mapLocation[uy][ux] != '.' && tries < 100);
+    Level_tower->mapLocation[uy][ux] = 'U';
 
 
     int fans = 2 + rand() % 3;   // 2..4
     for (int i = 0; i < fans; i++) {
         int fx, fy, tries = 0;
         do {
-            fx = 1 + rand() % (level_test->width - 2);
-            fy = 1 + rand() % (level_test->height - 2);
+            fx = 1 + rand() % (Level_tower->width - 2);
+            fy = 1 + rand() % (Level_tower->height - 2);
             tries++;
-        } while (level_test->mapLocation[fy][fx] != '.' && tries < 100);
-        if (level_test->mapLocation[fy][fx] != '.') continue;
+        } while (Level_tower->mapLocation[fy][fx] != '.' && tries < 100);
+        if (Level_tower->mapLocation[fy][fx] != '.') continue;
 
         const char dirs[] = "><^v";
-        level_test->mapLocation[fy][fx] = dirs[rand() % 4];
+        Level_tower->mapLocation[fy][fx] = dirs[rand() % 4];
     }
     return 0;
 }
 
 
-int move_check(Level *level_test, Direction dir, Player *Nikra) {
+int move_check(Level *Level_tower, Direction dir, Player *Nikra) {
     int nx = Nikra->playerX + DIR_DX[dir];
     int ny = Nikra->playerY + DIR_DY[dir];
 
-    if (nx < 0 || nx >= level_test->width)  return 0;
-    if (ny < 0 || ny >= level_test->height) return 0;
-    if (level_test->mapLocation[ny][nx] == '#') return 0;
-    if (level_test->mapLocation[ny][nx] == 'C') return 0;
-    if (level_test->mapLocation[ny][nx] == 'T') return 0;
+    if (nx < 0 || nx >= Level_tower->width)  return 0;
+    if (ny < 0 || ny >= Level_tower->height) return 0;
+    if (Level_tower->mapLocation[ny][nx] == '#') return 0;
+    if (Level_tower->mapLocation[ny][nx] == 'C') return 0;
+    if (Level_tower->mapLocation[ny][nx] == 'T') return 0;
 
     Nikra->playerX = nx;
     Nikra->playerY = ny;
@@ -155,43 +167,43 @@ int move_check(Level *level_test, Direction dir, Player *Nikra) {
             add_effect(3, 5, Nikra->effects, BUFF_LIVELINESS);
         }
     }
-    while (apply_fan(level_test, Nikra) && guard++ < 15) {}
+    while (apply_fan(Level_tower, Nikra) && guard++ < 15) {}
     return 1;
 }
 
 
-void begin_journey(Level *level_test, Player *Nikra, GameState *game) {
+void begin_journey(Level *Level_tower, Player *Nikra, GameState *game) {
 
     if (journey_check(*game, Nikra) == 0) {
         return;
     }
 
-    level_test->floor_number = 1;
-    Nikra->playerX = level_test->width / 2;
-    Nikra->playerY = level_test->height / 2;
+    Level_tower->floor_number = 1;
+    Nikra->playerX = Level_tower->width / 2;
+    Nikra->playerY = Level_tower->height / 2;
 
-    if (generate_map(level_test, Nikra) != 0) {
+    if (generate_map(Level_tower, Nikra) != 0) {
         printf("Не удалось создать карту!!! \n");
         return;
     }
 
-    printf("Этаж %d | wasd (q — выход): \n", level_test->floor_number);
+    printf("Этаж %d | wasd (q — выход): \n", Level_tower->floor_number);
     char line[16];
     while (1) {
         if (journey_evacuation_check(game, Nikra) == 0) {
-            free_map(level_test);
+            free_map(Level_tower);
             return;
         }
         process_debuffs(&Nikra->cur_health, Nikra->effects, &Nikra->cur_stamina);
-        render_hud(game, Nikra, level_test);
-        render_map(level_test, Nikra);
+        render_hud(game, Nikra, Level_tower);
+        render_map(Level_tower, Nikra);
         printf("wasd (q — выход): ");
         if (!fgets(line, sizeof line, stdin)) break;   // EOF / ошибка ввода
 
         if (line[0] == 'q') {
-            if (check_stairs(level_test, Nikra, game) == 2) {
+            if (check_stairs(Level_tower, Nikra, game) == 2) {
                 printf("Вы вышли из башни на 1-м этаже. \n");
-                free_map(level_test);
+                free_map(Level_tower);
                 return;
             }
             continue;
@@ -200,9 +212,9 @@ void begin_journey(Level *level_test, Player *Nikra, GameState *game) {
         Direction dir = dir_from_key(line[0]);
         if (dir == DIR_NONE) continue;
 
-        if (move_check(level_test, dir, Nikra))
+        if (move_check(Level_tower, dir, Nikra))
             Nikra->cur_stamina--;
-            check_stairs(level_test, Nikra, game);
+            check_stairs(Level_tower, Nikra, game);
     }
 }
 

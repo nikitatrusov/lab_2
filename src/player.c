@@ -43,6 +43,8 @@ void character_creation() {
     Nikra->cur_health = 100;
     Nikra->max_stamina = 50;
     Nikra->cur_stamina = 50;
+    Nikra->attack = 5;
+    Nikra->armor = 1;
     Nikra->gold = 0;
     Nikra->playerX = 5;
     Nikra->playerY = 5;

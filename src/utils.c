@@ -14,7 +14,7 @@ int inventory[MAX_INV_SIZE] = {0};
 
     
 GameState game = {
-    .current_hour = 4,
+    .current_hour = 12,
     .current_day = 1,
     .gameState = 0,
     .inventory = {0}

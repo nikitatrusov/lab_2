@@ -12,6 +12,8 @@ typedef struct Player{
     int cur_health;
     int max_stamina;
     int cur_stamina;
+    int attack;
+    int armor;
     int gold;
     int playerX, playerY;
     char player_name[MAX_USER_NAME_LEN];

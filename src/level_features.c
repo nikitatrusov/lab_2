@@ -18,7 +18,7 @@ int check_stairs(Level *level, Player *Nikra, GameState *game) {
         Nikra->cur_stamina = Nikra->cur_stamina-4;
         time_advance_formap(game);
 
-        int reward = BASE_REWARD_MULTIPLIER * level_test.floor_number;
+        int reward = BASE_REWARD_MULTIPLIER * Level_tower.floor_number;
         Nikra->gold += reward;
         printf("Вы получили награду: %d золота\n", reward);
 

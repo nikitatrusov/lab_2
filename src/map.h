@@ -11,6 +11,9 @@
 #define fly_range 4
 #define max_flight_range 100
 #define Effect_chance 5
+#define MAX_ENTITIES 50 
+
+#include "entities.h"
 
 
 typedef struct GameState GameState;
@@ -53,6 +56,9 @@ typedef struct Level{
     char **mapLocation;
     int width, height;
     int floor_number;
+
+    Entity *entities;
+    int entity_count;
 } Level;
 
 
@@ -64,17 +70,17 @@ typedef struct {
     char map_name[100]; //Временно для тестов!!!!!
 } MapInfo;
 
-extern Level level_test;
+extern Level Level_tower;
 static const int DIR_DX[DIR_COUNT] = { 0, 0, 0, -1, 1 };
 static const int DIR_DY[DIR_COUNT] = { 0, -1, 1, 0, 0 };
 
-int generate_map(Level *level_test, Player *Nikra);
-void render_map(Level *level_test, Player *Nikra);
-int move_check(Level *level_test, Direction dir, Player *Nikra);
+int generate_map(Level *Level_tower, Player *Nikra);
+void render_map(Level *Level_tower, Player *Nikra);
+int move_check(Level *Level_tower, Direction dir, Player *Nikra);
 int check_stairs(Level *level, Player *Nikra, GameState *game);
 int fan_direction(char c, int *dx, int *dy);
 int apply_fan(Level *level, Player *Nikra);
-void begin_journey(Level *level_test, Player *Nikra, GameState *game);
+void begin_journey(Level *Level_tower, Player *Nikra, GameState *game);
 void read_map(void);
 int map_decoder(const char *encoded, char *decoded, int cap);
 
