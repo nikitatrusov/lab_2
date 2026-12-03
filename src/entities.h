@@ -31,4 +31,9 @@ typedef struct {
 } EntityConfig;
 
 
+struct Level; 
+
+
+void spawn_entity(struct Level *level, EntityType type, int x, int y);
+
 #endif

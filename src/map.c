@@ -4,6 +4,7 @@
 #include "effects.h"
 #include "player.h"
 #include "render.h"
+#include "config.h"
 
 
 #include <stdio.h>
@@ -16,6 +17,9 @@ Level Level_tower = {
     .height = 10,
     .floor_number = 1
 };
+
+
+const SpawnProfile PROFILE_TOWER = { 10, 5, 2, 3 }; // Put your actual numbers here!
 
 
 int journey_check(GameState game, Player *Nikra) {
@@ -43,6 +47,13 @@ void free_map(Level *Level_tower) {
         free(Level_tower->mapLocation);
         Level_tower->mapLocation = NULL;
     }
+    
+    if (Level_tower->entities != NULL) {
+        free(Level_tower->entities);
+        Level_tower->entities = NULL;
+    }
+
+    Level_tower->entity_count = 0;
 }
 
 
@@ -109,10 +120,14 @@ int generate_map(Level *Level_tower, Player *Nikra) {
     for (int y = 1; y < Level_tower->height-1; y++) {
         for ( int x = 1; x < Level_tower->width-1; x++) {
             int tileId = x + y * Level_tower->width;
-            if (randRange(rand_gen_min, rand_gen_max) < T_chance)
-                Level_tower->mapLocation[y][x] = 'T';
-            if (randRange(rand_gen_min, rand_gen_max) < C_chance)
-                Level_tower->mapLocation[y][x] = 'C';
+            if (randRange(rand_gen_min, rand_gen_max) < PROFILE_TOWER.tree_chance)
+                spawn_entity(Level_tower, ENT_TREE, x, y);
+            if (randRange(rand_gen_min, rand_gen_max) < PROFILE_TOWER.rock_chance)
+                spawn_entity(Level_tower, ENT_ROCK, x, y);
+            if (randRange(rand_gen_min, rand_gen_max) < PROFILE_TOWER.monster_chance)
+                spawn_entity(Level_tower, ENT_MONSTER, x, y);
+            if (randRange(rand_gen_min, rand_gen_max) < PROFILE_TOWER.heal_chance)
+                spawn_entity(Level_tower, ENT_HEAL, x, y);
         }
     }
 
@@ -151,8 +166,25 @@ int move_check(Level *Level_tower, Direction dir, Player *Nikra) {
     if (nx < 0 || nx >= Level_tower->width)  return 0;
     if (ny < 0 || ny >= Level_tower->height) return 0;
     if (Level_tower->mapLocation[ny][nx] == '#') return 0;
-    if (Level_tower->mapLocation[ny][nx] == 'C') return 0;
-    if (Level_tower->mapLocation[ny][nx] == 'T') return 0;
+
+    Entity *target_entity = NULL;
+    for (int i = 0; i < Level_tower->entity_count; i++) {
+        Entity *e = &Level_tower->entities[i];
+        if (e->is_alive && e->entityX == nx && e->entityY == ny) {
+            target_entity = e;
+            break; // Нашли сущность
+        }
+    }
+
+    if (target_entity != NULL) {
+        interact_with_entity(Level_tower, Nikra, target_entity);
+        
+        if (journey_evacuation_check(&game, Nikra) == 0) {
+            free_map(Level_tower);
+            return 1;
+        }
+        return 1; // Тратим ход, остаемся на месте
+    }
 
     Nikra->playerX = nx;
     Nikra->playerY = ny;

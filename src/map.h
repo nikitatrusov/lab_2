@@ -74,6 +74,7 @@ extern Level Level_tower;
 static const int DIR_DX[DIR_COUNT] = { 0, 0, 0, -1, 1 };
 static const int DIR_DY[DIR_COUNT] = { 0, -1, 1, 0, 0 };
 
+void interact_with_entity(Level *Level_tower, Player *Nikra, Entity *e);
 int generate_map(Level *Level_tower, Player *Nikra);
 void render_map(Level *Level_tower, Player *Nikra);
 int move_check(Level *Level_tower, Direction dir, Player *Nikra);

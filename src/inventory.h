@@ -21,5 +21,6 @@ void inventory_item_search_via_name(GameState game);
 void inventory_slot_clean(GameState *game);
 void inventory_item_add(GameState *game);
 void items_index_showcase();
+int inventory_add_lootitem(GameState *game, int item_id);
 
 #endif

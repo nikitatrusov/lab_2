@@ -7,6 +7,15 @@
 #define MAX_ITEM_NAME_LEN 64    //Длина названия предмета
 #define MAX_USER_NAME_LEN 64
 #define MAX_INV_SIZE 10
+#define DIFFICULTY_MULTIPLIER 1.2f
+
+
+typedef struct {
+    int tree_chance;
+    int rock_chance;
+    int heal_chance;
+    int monster_chance;
+} SpawnProfile;
 
 
 #endif

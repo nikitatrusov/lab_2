@@ -24,11 +24,26 @@ void render_hud(GameState *game, Player *Nikra, Level *Level_tower) {
 //Рендер карты в приключении
 void render_map(Level *Level_tower, Player *Nikra) {
     for (int y = 0; y < Level_tower->height; y++) {
-        for ( int x = 0; x < Level_tower->width; x++) {
-            if (x == Nikra->playerX && y == Nikra->playerY)
-                putchar('@');
-            else
-                putchar(Level_tower->mapLocation[y][x]);
+        for (int x = 0; x < Level_tower->width; x++) {
+            
+            char symbol_to_draw = Level_tower->mapLocation[y][x];
+
+        
+            if (x == Nikra->playerX && y == Nikra->playerY) {
+                symbol_to_draw = '@';
+            } 
+            else {
+                for (int i = 0; i < Level_tower->entity_count; i++) {
+                    Entity *e = &Level_tower->entities[i];
+                    
+                    
+                    if (e->is_alive && e->entityX == x && e->entityY == y) {
+                        symbol_to_draw = e->symbol;
+                        break;
+                    }
+                }
+            }
+            putchar(symbol_to_draw);
         }
         putchar('\n');
     }

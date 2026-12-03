@@ -54,6 +54,26 @@ void inventory_item_add(GameState *game) {
 }
 
 
+int inventory_add_lootitem(GameState *game, int item_id) {
+
+    if (item_id < 0 || item_id >= MAX_ITEMS_INGAME) {
+        printf("DEBUG Ошибка: Попытка добавить несуществующий предмет (ID: %d)\n", item_id);
+        return 0;
+    }
+
+    for (int i = 0; i < MAX_INV_SIZE; i++) {
+        if (game->inventory[i] == 0) {
+            game->inventory[i] = item_names[item_id].id;
+            printf("Вы получили: %s!\n", item_names[item_id].name);
+            return 1; 
+        }
+    }
+
+    printf("Рюкзак полон! Предмет '%s' потерян.\n", item_names[item_id].name);
+    return 0;
+}
+
+
 //Очистка слота инвентаря
 void inventory_slot_clean(GameState *game) {
     
