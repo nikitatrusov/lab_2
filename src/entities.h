@@ -7,7 +7,8 @@ typedef enum {
     ENT_TREE,
     ENT_ROCK,
     ENT_HEAL,
-    ENT_MONSTER
+    ENT_MONSTER,
+    ENT_RARE_ANIMAL,
 } EntityType;
 
 
@@ -32,8 +33,11 @@ typedef struct {
 
 
 struct Level; 
+struct Player;
 
-
+int can_animal_move(struct Level *level, int nx, int ny);
 void spawn_entity(struct Level *level, EntityType type, int x, int y);
+void animals_escape(struct Level *level, struct Player *Nikra);
+
 
 #endif

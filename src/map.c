@@ -5,6 +5,7 @@
 #include "player.h"
 #include "render.h"
 #include "config.h"
+#include "entities.h"
 
 
 #include <stdio.h>
@@ -19,7 +20,7 @@ Level Level_tower = {
 };
 
 
-const SpawnProfile PROFILE_TOWER = { 10, 5, 2, 3 }; // Put your actual numbers here!
+const SpawnProfile PROFILE_TOWER = { 10, 5, 2, 3, 5 };
 
 
 int journey_check(GameState game, Player *Nikra) {
@@ -128,6 +129,8 @@ int generate_map(Level *Level_tower, Player *Nikra) {
                 spawn_entity(Level_tower, ENT_MONSTER, x, y);
             if (randRange(rand_gen_min, rand_gen_max) < PROFILE_TOWER.heal_chance)
                 spawn_entity(Level_tower, ENT_HEAL, x, y);
+            if (randRange(rand_gen_min, rand_gen_max) < PROFILE_TOWER.rare_animal_chance)
+                spawn_entity(Level_tower, ENT_RARE_ANIMAL, x, y);
         }
     }
 
@@ -223,6 +226,7 @@ void begin_journey(Level *Level_tower, Player *Nikra, GameState *game) {
             return;
         }
         process_debuffs(&Nikra->cur_health, Nikra->effects, &Nikra->cur_stamina);
+        animals_escape(Level_tower, Nikra);
         render_hud(game, Nikra, Level_tower);
         render_map(Level_tower, Nikra);
         printf("wasd (q — выход): ");

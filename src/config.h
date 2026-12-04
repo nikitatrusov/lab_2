@@ -15,6 +15,7 @@ typedef struct {
     int rock_chance;
     int heal_chance;
     int monster_chance;
+    int rare_animal_chance;
 } SpawnProfile;
 
 

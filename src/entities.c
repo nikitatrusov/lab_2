@@ -4,14 +4,16 @@
 #include "player.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 
 
 const EntityConfig entity_configs[] = {
-    [ENT_NONE]    = { ' ',   0,  0, 0 },
-    [ENT_TREE]    = { 'T', 100,  0, 1 },  
-    [ENT_ROCK]    = { 'R', 200,  0, 1 },  
-    [ENT_HEAL]    = { '+',   1,  0, 1 }, 
-    [ENT_MONSTER] = { 'M',  50, 10, 1 }
+    [ENT_NONE]          =        { ' ',   0,  0, 0 },
+    [ENT_TREE]          =        { 'T', 100,  0, 1 },  
+    [ENT_ROCK]          =        { 'R', 200,  0, 1 },  
+    [ENT_HEAL]          =        { '+',   1,  0, 1 }, 
+    [ENT_MONSTER]       =        { 'M',  50, 10, 1 },
+    [ENT_RARE_ANIMAL]   =        { 'A',  10, 0, 0 },
 };
 
 
@@ -107,6 +109,70 @@ void interact_with_entity(Level *level, Player *Nikra, Entity *e) {
             
             snprintf(Nikra->last_event, sizeof(Nikra->last_event), 
                      "Монстр повержен! Вы получили 10 золота.");
+        }
+    }
+
+    else if (e->type == ENT_RARE_ANIMAL) {
+        e->is_alive = 0;
+        Nikra->gold += 50; // Крупная сумма золота
+        Nikra->total_monsters_killed++; // Или лучше завести отдельный счетчик для зверей
+        
+        // Выдаем ресурс
+        inventory_add_lootitem(&game, e->drop_item_id); 
+
+        snprintf(Nikra->last_event, sizeof(Nikra->last_event), 
+                "Вы поймали редкого зверька! Получено 50 золота и ценный ресурс!");
+    }
+}
+
+
+int can_animal_move(Level *level, int nx, int ny) {
+    if (nx < 0 || nx >= level->width)  return 0;
+    if (ny < 0 || ny >= level->height) return 0;
+    if (level->mapLocation[ny][nx] == '#') return 0;
+
+    for (int i = 0; i < level->entity_count; i++) {
+        if (level->entities[i].is_alive && 
+            level->entities[i].entityX == nx && 
+            level->entities[i].entityY == ny) {
+            return 0; 
+        }
+    }
+    return 1;
+}
+
+
+void animals_escape(Level *level, Player *Nikra) {
+    for (int i = 0; i < level->entity_count; i++) {
+        Entity *a = &level->entities[i];
+
+
+        if (a->type != ENT_RARE_ANIMAL || !a->is_alive) continue;
+
+
+        int dist_x = abs(a->entityX - Nikra->playerX);
+        int dist_y = abs(a->entityY - Nikra->playerY);
+        
+
+        if (dist_x <= 3 && dist_y <= 3) {
+            
+
+            int dx = 0;
+            int dy = 0;
+            
+            if (a->entityX > Nikra->playerX) dx = 1;
+            else if (a->entityX < Nikra->playerX) dx = -1;
+            
+            if (a->entityY > Nikra->playerY) dy = 1;
+            else if (a->entityY < Nikra->playerY) dy = -1;
+
+
+            if (can_animal_move(level, a->entityX + dx, a->entityY) == 1) {
+                a->entityX += dx;
+            } 
+            else if (can_animal_move(level, a->entityX, a->entityY + dy) == 1) {
+                a->entityY += dy;
+            }
         }
     }
 }
