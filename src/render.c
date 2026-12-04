@@ -18,6 +18,11 @@ void render_hud(GameState *game, Player *Nikra, Level *Level_tower) {
             Level_tower->floor_number,
             game->current_hour
         );
+    if (Nikra->last_event[0] != '\0') {
+        printf("Последнее событие: %s\n", Nikra->last_event);
+    } else {
+        printf("Последнее событие: ---\n");
+    }
 }
 
 

@@ -178,12 +178,7 @@ int move_check(Level *Level_tower, Direction dir, Player *Nikra) {
 
     if (target_entity != NULL) {
         interact_with_entity(Level_tower, Nikra, target_entity);
-        
-        if (journey_evacuation_check(&game, Nikra) == 0) {
-            free_map(Level_tower);
-            return 1;
-        }
-        return 1; // Тратим ход, остаемся на месте
+        return 1;
     }
 
     Nikra->playerX = nx;
@@ -223,6 +218,7 @@ void begin_journey(Level *Level_tower, Player *Nikra, GameState *game) {
     char line[16];
     while (1) {
         if (journey_evacuation_check(game, Nikra) == 0) {
+            diary_write(game, Level_tower, 2);
             free_map(Level_tower);
             return;
         }
@@ -234,6 +230,7 @@ void begin_journey(Level *Level_tower, Player *Nikra, GameState *game) {
 
         if (line[0] == 'q') {
             if (check_stairs(Level_tower, Nikra, game) == 2) {
+                diary_write(game, Level_tower, 2);
                 printf("Вы вышли из башни на 1-м этаже. \n");
                 free_map(Level_tower);
                 return;

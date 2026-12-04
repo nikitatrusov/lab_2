@@ -48,6 +48,9 @@ void character_creation() {
     Nikra->gold = 0;
     Nikra->playerX = 5;
     Nikra->playerY = 5;
+    Nikra->last_event[0] = '\0';
+    Nikra->total_monsters_killed = 0;
+    Nikra->total_resources_gathered = 0;
 }
 
 

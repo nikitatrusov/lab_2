@@ -21,6 +21,7 @@ typedef struct GameState{
 } GameState;
 
 
+struct Level;
 extern char user_name[MAX_USER_NAME_LEN];
 
 
@@ -30,7 +31,7 @@ void failsafe_sys_russian(const char *message_text, char *out_message, size_t ma
 void time_showcase(GameState game);
 void time_advance(GameState *game);
 void item_catalog_reader(void);
-void diary_write(GameState *game);
+void diary_write(GameState *game, struct Level *Level_tower, int mode);
 void time_advance_formap(GameState *game);
 int ask_state_menu(char *request);
 void time_sleep(GameState *game, Player *Nikra);

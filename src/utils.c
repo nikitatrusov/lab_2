@@ -3,6 +3,7 @@
 
 #include "player.h"
 #include "inventory.h"
+#include "map.h"
 
 
 #include <windows.h>
@@ -125,21 +126,28 @@ void item_catalog_reader(void) {
     }
 }
 
-//Запись состояния игры в файл diary.txt
-void diary_write(GameState *game) {
+//Запись состояния игры в файл diary.txt. Mode = 1 - запись информации в дневник. 2 - автозапись событий после приключений
+void diary_write(GameState *game, Level *Level_tower, int mode) {
 
     FILE *file = fopen("../diary.txt", "a");
 
     if (file == NULL) {
         perror("Не создать найти файл");
         fclose(file);
-    } else {
+    } else if (mode == 1) {
         printf("Файл найден");
         fprintf(file, "Имя: %s, Сейчас %d часов %2d-го дня\n", Nikra->player_name, game->current_hour, game->current_day);
         for (int i = 0; i < MAX_INV_SIZE; i++) {
             fprintf(file, "Слот %d: [%d] (%s)\n", i, game->inventory[i], item_names[game->inventory[i]].name);
             
         }
+    } else if (mode == 2) {
+        printf("Запись успешна");
+        fprintf(file, "\n--- ОТЧЕТ О ВЫЛАЗКЕ ---\n");
+        fprintf(file, "День: %d | Этаж: %d\n", game->current_day, Level_tower->floor_number); //Костыль. надо поправить
+        fprintf(file, "Добыто ресурсов: %d\n", Nikra->total_resources_gathered);
+        fprintf(file, "Побеждено монстров: %d\n", Nikra->total_monsters_killed);
+        fprintf(file, "-----------------------\n");
     }
     fclose(file);
 }

@@ -39,24 +39,34 @@ void spawn_entity(Level *level, EntityType type, int x, int y) {
 
 void interact_with_entity(Level *level, Player *Nikra, Entity *e) {
     if (Nikra->cur_stamina < 2) {
-        printf("Вы слишком устали для этого действия!\n");
+        snprintf(Nikra->last_event, sizeof(Nikra->last_event), "Вы слишком устали для этого действия!");
         return;
     }
     Nikra->cur_stamina -= 2;
 
     if (e->type == ENT_TREE || e->type == ENT_ROCK) {
         e->health -= Nikra->attack;
-        printf("Вы ударили %s! Осталось прочности: %d\n", e->symbol == 'T' ? "дерево" : "камень", e->health);
+        
+        snprintf(Nikra->last_event, sizeof(Nikra->last_event), 
+                 "Вы ударили %s на %d урона. Осталось прочности: %d", 
+                 e->symbol == 'T' ? "дерево" : "камень", Nikra->attack, e->health);
 
         if (e->health <= 0) {
             e->is_alive = 0; 
-            printf("Вы разрушили объект!\n");
+            Nikra->total_resources_gathered++;
             
             if (inventory_add_lootitem(&game, e->drop_item_id)) {
-            } 
+                snprintf(Nikra->last_event, sizeof(Nikra->last_event), 
+                         "Вы разрушили %s и получили: %s!", 
+                         e->symbol == 'T' ? "дерево" : "камень", 
+                         item_names[e->drop_item_id].name);
+            } else {
+                snprintf(Nikra->last_event, sizeof(Nikra->last_event), 
+                         "Вы разрушили %s, но рюкзак полон!", 
+                         e->symbol == 'T' ? "дерево" : "камень");
+            }
         }
     }
-
 
     else if (e->type == ENT_HEAL) {
         e->is_alive = 0; 
@@ -64,15 +74,17 @@ void interact_with_entity(Level *level, Player *Nikra, Entity *e) {
         if (Nikra->cur_health < Nikra->max_health) {
             Nikra->cur_health += 20; 
             if (Nikra->cur_health > Nikra->max_health) Nikra->cur_health = Nikra->max_health;
-            printf("Вы собрали аптечку и восстановили здоровье!\n");
+            
+            snprintf(Nikra->last_event, sizeof(Nikra->last_event), 
+                     "Вы собрали аптечку и восстановили здоровье!");
         } else {
-            printf("Вы собрали аптечку, но ваше здоровье уже полное.\n");
+            snprintf(Nikra->last_event, sizeof(Nikra->last_event), 
+                     "Вы собрали аптечку, но здоровье уже полное.");
         }
 
         Nikra->playerX = e->entityX;
         Nikra->playerY = e->entityY;
     }
-
 
     else if (e->type == ENT_MONSTER) {
         int dmg_to_monster = Nikra->attack - (e->attack / 2); 
@@ -84,12 +96,17 @@ void interact_with_entity(Level *level, Player *Nikra, Entity *e) {
         e->health -= dmg_to_monster;
         Nikra->cur_health -= dmg_to_player;
 
-        printf("Бой! Вы нанесли %d урона, монстр нанес вам %d урона.\n", dmg_to_monster, dmg_to_player);
+        snprintf(Nikra->last_event, sizeof(Nikra->last_event), 
+                 "Бой! Вы нанесли %d урона, монстр нанес вам %d.", 
+                 dmg_to_monster, dmg_to_player);
 
         if (e->health <= 0) {
             e->is_alive = 0;
-            printf("Монстр повержен! Вы получаете 10 золота.\n");
-            Nikra->gold += 10;\
+            Nikra->gold += 10;
+            Nikra->total_monsters_killed++;
+            
+            snprintf(Nikra->last_event, sizeof(Nikra->last_event), 
+                     "Монстр повержен! Вы получили 10 золота.");
         }
     }
 }
