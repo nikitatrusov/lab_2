@@ -11,12 +11,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 
 Level Level_tower = {
     .width = 10,
     .height = 10,
-    .floor_number = 1
+    .floor_number = 1,
+    .max_floor = 1
 };
 
 
@@ -198,6 +200,7 @@ int move_check(Level *Level_tower, Direction dir, Player *Nikra) {
 
     if (target_entity != NULL) {
         interact_with_entity(Level_tower, Nikra, target_entity);
+        Nikra->stats.total_steps_done++;
         return 1;
     }
 
@@ -220,6 +223,8 @@ int move_check(Level *Level_tower, Direction dir, Player *Nikra) {
 
 
 void begin_journey(Level *Level_tower, Player *Nikra, GameState *game) {
+
+    Nikra->stats.start_time = (int)time(NULL); 
 
     if (journey_check(*game, Nikra) == 0) {
         return;
@@ -297,6 +302,7 @@ void read_map(void) {
     fclose(input);
 }
 
+
 int map_decoder(const char *encoded, char *decoded, int cap) {
     int len = 0, counter = 0;
     for (; *encoded; encoded++) {                                   //Проходимся по каждому символу в оригинальной строке
@@ -311,11 +317,6 @@ int map_decoder(const char *encoded, char *decoded, int cap) {
     }
     decoded[len] = '\0';
     return len;
-}
-
-
-void move_adventure() {
-
 }
 
 

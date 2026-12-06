@@ -66,76 +66,136 @@ void render_adventure(GameState *game, Level *Level_tower, Player *Nikra) {
 //Рендер подменю времени
 void render_time_menu() {
 
-    int subCall = 0;
+    int subCall, exit = 0;
 
-    printf("\n \n====== Меню =====\n"
-           "[0] Выход\n"
-           "[1] Посмотреть часы\n"
-           "[2] Промотать время(поработать)\n"
-           "[3] Лечь спать до утра\n"
-               "\n \n"
-        );
+    while (exit == 0) {
+        printf("\n \n====== Меню =====\n"
+            "[0] Выход\n"
+            "[1] Посмотреть часы\n"
+            "[2] Промотать время(поработать)\n"
+            "[3] Лечь спать до утра\n"
+                "\n \n"
+            );
 
-    subCall = ask_state_menu("Выбери действие: ");
+        subCall = ask_state_menu("Выбери действие: ");
 
-    switch(subCall) {
-        case 0:
-            break;
-        case 1:
-            time_showcase(game);
-            break;
-        case 2:
-            time_advance(&game);
-            break;
-        case 3:
-            time_sleep(&game, Nikra);
-            break;
-        default:
-            break;
-        }
+        switch(subCall) {
+            case 0:
+                exit = 1;
+                break;
+            case 1:
+                time_showcase(game);
+                break;
+            case 2:
+                time_advance(&game);
+                break;
+            case 3:
+                time_sleep(&game, Nikra);
+                break;
+            default:
+                break;
+            }
+    }
 }
 
 
 //Рендер подменю инвентаря
 void render_inventory_menu() {
 
-    int subCall = 0;
+    int subCall, exit = 0;
 
-    printf("\n \n====== Меню =====\n"
-           "[0] Выход\n"
-           "[1] Посмотреть инвентарь\n"
-           "[2] Положить предмет в слот\n"
-           "[3] Выбросить предмет\n"
-           "[4] Найти предмет в инвентаре\n"
-           "[5] Показать индексы предметов\n"
-           "[6] Показать любимый ресурс\n"
-               "\n \n"
-        );
+    while (exit == 0) {
+        printf("\n \n====== Меню =====\n"
+            "[0] Выход\n"
+            "[1] Посмотреть инвентарь\n"
+            "[2] Положить предмет в слот\n"
+            "[3] Выбросить предмет\n"
+            "[4] Найти предмет в инвентаре\n"
+            "[5] Показать индексы предметов\n"
+            "[6] Показать любимый ресурс\n"
+                "\n \n"
+            );
+        
+        subCall = ask_state_menu("Выбери действие: ");
+
+        switch(subCall) {
+            case 0:
+                exit = 1;
+                break;
+            case 1:
+                inventory_showcase(game);
+                break;
+            case 2:
+                inventory_item_add(&game);
+                break;
+            case 3: 
+                inventory_slot_clean(&game);
+                break;
+            case 4:
+                inventory_item_search_via_name(game);
+                break;
+            case 5:
+                items_index_showcase();
+                break;
+            case 6: 
+                inventory_favorite_item_showcase(game);
+                break;
+            default:
+                break;
+            }
+    }
+}
+
+
+void render_character_menu(Player *Nikra) {
+    int subCall, exit = 0;
+
+    while (exit == 0) {
+
+    printf("\n \n====== Меню Персонажа =====\n"
+           "[0] Назад\n"
+           "[1] Карточка персонажа (Статы)\n"
+           "[2] Статистика приключений\n"
+           "[3] Создать / Пересоздать персонажа\n"
+           "\n \n"
+    );
     
     subCall = ask_state_menu("Выбери действие: ");
 
-    switch(subCall) {
-        case 0:
-            break;
-        case 1:
-            inventory_showcase(game);
-            break;
-        case 2:
-            inventory_item_add(&game);
-            break;
-        case 3: 
-            inventory_slot_clean(&game);
-            break;
-        case 4:
-            inventory_item_search_via_name(game);
-            break;
-        case 5:
-            items_index_showcase();
-            break;
-        case 6: 
-            inventory_favorite_item_showcase(game);
-            break;
-        default:
-            break;
-        }
+        switch(subCall) {
+            case 0:
+                exit = 1;
+                break;
+            case 1:
+                character_showcase();
+                break;
+            case 2:
+                render_statistics(Nikra);
+                break;
+            case 3: 
+                character_creation();
+                break;
+            default:
+                break;
+            }
+    }
+}
+
+
+void render_statistics(Player *Nikra) {
+    printf("\n========================================\n");
+    printf("         СТАТИСТИКА ПРИКЛЮЧЕНИЙ         \n");
+    printf("========================================\n");
+    printf(" Добыто ресурсов:       %4d шт.\n", Nikra->stats.total_resources_gathered);
+    printf(" Собрано усилений:      %4d шт.\n", Nikra->stats.total_boosts_gathered);
+    printf(" Побеждено монстров:    %4d шт.\n", Nikra->stats.total_monsters_killed);
+    printf(" Пройдено шагов:        %4d шаг.\n", Nikra->stats.total_steps_done);
+    printf("----------------------------------------\n");
+    printf(" Макс. достигнутый этаж:  %2d\n", Nikra->stats.max_floor_achieved);
+    printf(" Макс. нанесенный урон:   %4d\n", Nikra->stats.max_damage_done);
+    printf(" Макс. полученный урон:   %4d\n", Nikra->stats.max_damage_got);
+    printf(" Мин. время на этаж:      %2d мин.\n", Nikra->stats.min_time_perfloor);
+    printf(" Всего времени в игре:    %2d ч. %2d мин.\n", 
+           Nikra->stats.time_ingame / 60, Nikra->stats.time_ingame % 60);
+    printf("========================================\n\n");
 }

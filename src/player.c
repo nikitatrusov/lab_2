@@ -2,6 +2,7 @@
 
 
 #include "inventory.h"
+#include "render.h"
 
 
 #include <stdlib.h>
@@ -14,20 +15,22 @@ Player *Nikra = NULL;
 
 void character_creation() {
     if (Nikra != NULL) {
-
         char answer[10];
         failsafe_sys_russian("Вы хотите перезаписать персонажа? Старый персонаж будет удален\n", answer, sizeof(answer));
-            if (strcmp(answer, "да") == 0 || strcmp(answer, "yes") == 0) {
 
-                printf("Освобождаем память по адресу: %p\n", (void*)Nikra);
-                free(Nikra);
-                Nikra = NULL; 
-            }
-            else {
-                printf("Перезапись персонажа отменена\n");
-                return;
-            }
+        if (strcmp(answer, "да") == 0 || strcmp(answer, "yes") == 0) {
+            printf("Освобождаем память по адресу: %p\n", (void*)Nikra);
+            printf("Статистика вашего старого персонажа: \n \n");
+            render_statistics(Nikra);
+            free(Nikra);
+            Nikra = NULL; 
         }
+        else {
+            printf("Перезапись персонажа отменена\n");
+            return;
+        }
+    }
+
     if (Nikra == NULL) {
         Nikra = (Player*)malloc(sizeof(Player));
 
@@ -36,6 +39,7 @@ void character_creation() {
             exit(1);
         }
     }
+
     printf("Память успешно выделена\n");
 
     failsafe_sys_russian("Приветствую тебя, фермер. Как тебя зовут?\n", Nikra->player_name, sizeof(Nikra->player_name));
@@ -49,8 +53,7 @@ void character_creation() {
     Nikra->playerX = 5;
     Nikra->playerY = 5;
     Nikra->last_event[0] = '\0';
-    Nikra->stats.total_monsters_killed = 0;
-    Nikra->stats.total_resources_gathered = 0;
+    memset(&Nikra->stats, 0, sizeof(Statistics));
 }
 
 

@@ -74,7 +74,8 @@ void interact_with_entity(Level *level, Player *Nikra, Entity *e) {
         e->is_alive = 0; 
 
         if (Nikra->cur_health < Nikra->max_health) {
-            Nikra->cur_health += 20; 
+            Nikra->cur_health += 20;
+            Nikra->stats.total_boosts_gathered++; 
             if (Nikra->cur_health > Nikra->max_health) Nikra->cur_health = Nikra->max_health;
             
             snprintf(Nikra->last_event, sizeof(Nikra->last_event), 
@@ -94,6 +95,14 @@ void interact_with_entity(Level *level, Player *Nikra, Entity *e) {
 
         int dmg_to_player = e->attack - (Nikra->armor / 2);
         if (dmg_to_player < 1) dmg_to_player = 1;
+
+        if (dmg_to_monster > Nikra->stats.max_damage_done) {
+            Nikra->stats.max_damage_done = dmg_to_monster;
+        }
+
+        if (dmg_to_player > Nikra->stats.max_damage_got) {
+            Nikra->stats.max_damage_got = dmg_to_player;
+        }
 
         e->health -= dmg_to_monster;
         Nikra->cur_health -= dmg_to_player;

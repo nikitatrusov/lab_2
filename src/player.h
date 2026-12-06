@@ -9,7 +9,16 @@
 
 typedef struct Statistics{
     int total_resources_gathered;
+    int total_boosts_gathered;
     int total_monsters_killed;
+    int total_steps_done;
+    int max_floor_achieved;
+    int max_damage_done;
+    int max_damage_got;
+    int min_time_perfloor;
+    int time_ingame;
+    int start_time;
+    int end_time;
 } Statistics;
 
 

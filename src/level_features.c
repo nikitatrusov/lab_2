@@ -26,6 +26,11 @@ int check_stairs(Level *level, Player *Nikra, GameState *game) {
         Nikra->playerY = level->height / 2;
         if (generate_map(level, Nikra) != 0) return -1;
         level->floor_number++;
+
+        if (Level_tower.floor_number > Nikra->stats.max_floor_achieved) {
+            Nikra->stats.max_floor_achieved = Level_tower.floor_number;
+        }
+
         return 1;
     }
 

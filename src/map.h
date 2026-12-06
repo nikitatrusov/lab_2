@@ -56,6 +56,7 @@ typedef struct Level{
     char **mapLocation;
     int width, height;
     int floor_number;
+    int max_floor;
 
     Entity *entities;
     int entity_count;

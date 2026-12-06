@@ -10,6 +10,7 @@
 #include <windows.h>
 #include <time.h>
 #include <stdio.h>
+#include <time.h>
 
 
 int main() {
@@ -31,8 +32,9 @@ int main() {
                "[0] Выход\n"
                "[1] Инвентарь\n"
                "[2] Время\n"
-               "[3] Отправиться в приключение\n"
-               "[4] Карточка игрока\n"
+               "[3] Персонаж\n"
+               "[4] Отправиться в приключение\n"
+               "[5] Карточка игрока\n"
                "\n \n"
         );
 
@@ -50,9 +52,12 @@ int main() {
                 render_time_menu();
                 break;
             case 3:
-                begin_journey(&Level_tower, Nikra, &game);
+                render_character_menu(Nikra);
                 break;
             case 4:
+                begin_journey(&Level_tower, Nikra, &game);
+                break;
+            case 5:
                 character_showcase();
                 break;
             default:
