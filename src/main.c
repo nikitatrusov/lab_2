@@ -32,6 +32,7 @@ int main() {
                "[1] Инвентарь\n"
                "[2] Время\n"
                "[3] Отправиться в приключение\n"
+               "[4] Карточка игрока\n"
                "\n \n"
         );
 
@@ -50,6 +51,9 @@ int main() {
                 break;
             case 3:
                 begin_journey(&Level_tower, Nikra, &game);
+                break;
+            case 4:
+                character_showcase();
                 break;
             default:
                 break;

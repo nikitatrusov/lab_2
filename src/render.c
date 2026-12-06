@@ -4,6 +4,7 @@
 #include "utils.h"
 #include "player.h"
 #include "map.h"
+#include "utils.h"
 
 
 #include <stdio.h>
@@ -52,6 +53,13 @@ void render_map(Level *Level_tower, Player *Nikra) {
         }
         putchar('\n');
     }
+}
+
+
+void render_adventure(GameState *game, Level *Level_tower, Player *Nikra) {
+    render_hud(game, Nikra, Level_tower);
+    render_map(Level_tower, Nikra);
+    printf("wasd (q — выход): ");
 }
 
 

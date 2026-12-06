@@ -41,16 +41,16 @@ void character_creation() {
     failsafe_sys_russian("Приветствую тебя, фермер. Как тебя зовут?\n", Nikra->player_name, sizeof(Nikra->player_name));
     Nikra->max_health = 100;
     Nikra->cur_health = 100;
-    Nikra->max_stamina = 50;
-    Nikra->cur_stamina = 50;
-    Nikra->attack = 5;
+    Nikra->max_stamina = 1000;
+    Nikra->cur_stamina = 1000;
+    Nikra->attack = 1000;
     Nikra->armor = 1;
     Nikra->gold = 0;
     Nikra->playerX = 5;
     Nikra->playerY = 5;
     Nikra->last_event[0] = '\0';
-    Nikra->total_monsters_killed = 0;
-    Nikra->total_resources_gathered = 0;
+    Nikra->stats.total_monsters_killed = 0;
+    Nikra->stats.total_resources_gathered = 0;
 }
 
 

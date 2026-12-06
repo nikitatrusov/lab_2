@@ -75,8 +75,17 @@ int apply_fan(Level *level, Player *Nikra) {
         if (ny < 0 || ny >= level->height) break;
         char c = level->mapLocation[ny][nx];
         if (level->mapLocation[ny][nx] == '#') return 0;
-        if (level->mapLocation[ny][nx] == 'C') return 0;
-        if (level->mapLocation[ny][nx] == 'T') return 0;
+
+        int blocked = 0;
+        for (int i = 0; i < level->entity_count; i++) {
+            if (level->entities[i].is_alive && 
+                level->entities[i].entityX == nx && 
+                level->entities[i].entityY == ny) {
+                blocked = 1;
+                break;
+            }
+        }
+        if (blocked) break;
 
         Nikra->playerX = nx;
         Nikra->playerY = ny;

@@ -40,7 +40,7 @@ void spawn_entity(Level *level, EntityType type, int x, int y) {
 
 
 void interact_with_entity(Level *level, Player *Nikra, Entity *e) {
-    if (Nikra->cur_stamina < 2) {
+    if (Nikra->cur_stamina < 10) {
         snprintf(Nikra->last_event, sizeof(Nikra->last_event), "Вы слишком устали для этого действия!");
         return;
     }
@@ -55,7 +55,7 @@ void interact_with_entity(Level *level, Player *Nikra, Entity *e) {
 
         if (e->health <= 0) {
             e->is_alive = 0; 
-            Nikra->total_resources_gathered++;
+            Nikra->stats.total_resources_gathered++;
             
             if (inventory_add_lootitem(&game, e->drop_item_id)) {
                 snprintf(Nikra->last_event, sizeof(Nikra->last_event), 
@@ -105,7 +105,7 @@ void interact_with_entity(Level *level, Player *Nikra, Entity *e) {
         if (e->health <= 0) {
             e->is_alive = 0;
             Nikra->gold += 10;
-            Nikra->total_monsters_killed++;
+            Nikra->stats.total_monsters_killed++;
             
             snprintf(Nikra->last_event, sizeof(Nikra->last_event), 
                      "Монстр повержен! Вы получили 10 золота.");
@@ -114,8 +114,8 @@ void interact_with_entity(Level *level, Player *Nikra, Entity *e) {
 
     else if (e->type == ENT_RARE_ANIMAL) {
         e->is_alive = 0;
-        Nikra->gold += 50; // Крупная сумма золота
-        Nikra->total_monsters_killed++; // Или лучше завести отдельный счетчик для зверей
+        Nikra->gold += 50;
+        Nikra->stats.total_monsters_killed++;
         
         // Выдаем ресурс
         inventory_add_lootitem(&game, e->drop_item_id); 

@@ -7,6 +7,12 @@
 #include "effects.h"
 
 
+typedef struct Statistics{
+    int total_resources_gathered;
+    int total_monsters_killed;
+} Statistics;
+
+
 typedef struct Player{
     int max_health;
     int cur_health;
@@ -16,11 +22,10 @@ typedef struct Player{
     int armor;
     int gold;
     int playerX, playerY;
-    int total_resources_gathered;
-    int total_monsters_killed;
     char last_event[128];
     char player_name[MAX_USER_NAME_LEN];
     ActiveEffect effects[MAX_EFFECTS];
+    Statistics stats;
 } Player;
 
 

@@ -45,11 +45,13 @@ void free_map(Level *Level_tower) {
         for (int i = 0; i < Level_tower->height; i++) {
             free(Level_tower->mapLocation[i]);
         }
+        printf("Память карты очищена по адресу: %p\n", (void *)Level_tower->mapLocation);
         free(Level_tower->mapLocation);
         Level_tower->mapLocation = NULL;
     }
     
     if (Level_tower->entities != NULL) {
+        printf("Память монстров очищена по адресу: %p\n", (void *)Level_tower->entities);
         free(Level_tower->entities);
         Level_tower->entities = NULL;
     }
@@ -67,6 +69,13 @@ int journey_evacuation_check(GameState *game, Player *Nikra) {
     }
     else if (game->current_hour == 2) {
         printf("Кажется твоему герою хочется спать..\n"
+               "К твоему счастью, сущности в форме гномиков вытащили тебя спящего из подземелья.."
+               "только кажется ваши карманы стали легче.. \n");
+            Nikra->gold /=2;
+            return 0;
+    }
+    else if (Nikra->cur_health <= 0) {
+        printf("Кажется твой герой пострадал слишком сильно..\n"
                "К твоему счастью, сущности в форме гномиков вытащили тебя спящего из подземелья.."
                "только кажется ваши карманы стали легче.. \n");
             Nikra->gold /=2;
@@ -136,12 +145,20 @@ int generate_map(Level *Level_tower, Player *Nikra) {
 
     Level_tower->mapLocation[Nikra->playerY][Nikra->playerX] = 'D'; //Лестница на выход
 
-    int ux, uy, tries = 0;
+    int ux, uy, tries, blocked = 0;
     do {
         ux = 1 + rand() % (Level_tower->width - 2);
         uy = 1 + rand() % (Level_tower->height - 2);
+        for (int i = 0; i < Level_tower->entity_count; i++) {
+            if (Level_tower->entities[i].is_alive && 
+                Level_tower->entities[i].entityX == ux && 
+                Level_tower->entities[i].entityY == uy) {
+                blocked = 1;
+                break;
+            }
+        }
         tries++;
-    } while (Level_tower->mapLocation[uy][ux] != '.' && tries < 100);
+    } while ((Level_tower->mapLocation[uy][ux] != '.' || blocked != 0) && tries < 100);
     Level_tower->mapLocation[uy][ux] = 'U';
 
 
@@ -187,7 +204,7 @@ int move_check(Level *Level_tower, Direction dir, Player *Nikra) {
     Nikra->playerX = nx;
     Nikra->playerY = ny;
     int guard = 0;
-    if (randRange(rand_gen_min, rand_gen_max) < 100) {
+    if (randRange(rand_gen_min, rand_gen_max) < 15) {
         int roll = randRange(rand_gen_min, rand_gen_max);
         if (roll > 66) {
             add_effect(3, 5, Nikra->effects, DEBUFF_POISON);
@@ -220,34 +237,14 @@ void begin_journey(Level *Level_tower, Player *Nikra, GameState *game) {
     printf("Этаж %d | wasd (q — выход): \n", Level_tower->floor_number);
     char line[16];
     while (1) {
-        if (journey_evacuation_check(game, Nikra) == 0) {
-            diary_write(game, Level_tower, 2);
-            free_map(Level_tower);
+        render_adventure(game, Level_tower, Nikra);
+        if (input_adventure(game, Level_tower, Nikra, line) == 1) {
             return;
         }
-        process_debuffs(&Nikra->cur_health, Nikra->effects, &Nikra->cur_stamina);
-        animals_escape(Level_tower, Nikra);
-        render_hud(game, Nikra, Level_tower);
-        render_map(Level_tower, Nikra);
-        printf("wasd (q — выход): ");
-        if (!fgets(line, sizeof line, stdin)) break;   // EOF / ошибка ввода
 
-        if (line[0] == 'q') {
-            if (check_stairs(Level_tower, Nikra, game) == 2) {
-                diary_write(game, Level_tower, 2);
-                printf("Вы вышли из башни на 1-м этаже. \n");
-                free_map(Level_tower);
-                return;
-            }
-            continue;
+        if (processes_adventure(game, Level_tower, Nikra, line) == 1) {
+            return;
         }
-
-        Direction dir = dir_from_key(line[0]);
-        if (dir == DIR_NONE) continue;
-
-        if (move_check(Level_tower, dir, Nikra))
-            Nikra->cur_stamina--;
-            check_stairs(Level_tower, Nikra, game);
     }
 }
 
@@ -314,4 +311,45 @@ int map_decoder(const char *encoded, char *decoded, int cap) {
     }
     decoded[len] = '\0';
     return len;
+}
+
+
+void move_adventure() {
+
+}
+
+
+int processes_adventure(GameState *game, Level *Level_tower, Player *Nikra, char *line) {
+    process_debuffs(&Nikra->cur_health, Nikra->effects, &Nikra->cur_stamina);
+    animals_escape(Level_tower, Nikra);
+    if (journey_evacuation_check(game, Nikra) == 0) {
+        diary_write(game, Level_tower, 2);
+        free_map(Level_tower);
+        return 1;
+    }
+    if (line[0] == 'q') {
+        if (check_stairs(Level_tower, Nikra, game) == 2) {
+            diary_write(game, Level_tower, 2);
+            printf("Вы вышли из башни на 1-м этаже. \n");
+            printf("Память карты очищена по адресу");
+            free_map(Level_tower);
+            return 1;
+        }
+        return 0;
+    }
+}
+
+int input_adventure(GameState *game, Level *Level_tower, Player *Nikra, char *line) {
+    printf("wasd (q — выход): ");
+    if (!fgets(line, sizeof line, stdin)) return 0;   // EOF / ошибка ввода
+
+    Direction dir = dir_from_key(line[0]);
+    if (dir == DIR_NONE) return 0;
+
+    if (move_check(Level_tower, dir, Nikra)) {
+        Nikra->cur_stamina--;
+        check_stairs(Level_tower, Nikra, game);
+    }
+
+    return 0;
 }

@@ -7,11 +7,11 @@
 #define C_chance 5
 #define rand_gen_max 100
 #define rand_gen_min 0
-#define MAX_FLOORS 10           //Количество этажей    
+#define MAX_FLOORS 10                   //Количество этажей    
 #define fly_range 4
 #define max_flight_range 100
 #define Effect_chance 5
-#define MAX_ENTITIES 50 
+#define MAX_ENTITIES 50                 //Важно, на уровне башня лимит очень быстро заполняется, надо что-то с этим придумать 
 
 #include "entities.h"
 
@@ -84,6 +84,8 @@ int apply_fan(Level *level, Player *Nikra);
 void begin_journey(Level *Level_tower, Player *Nikra, GameState *game);
 void read_map(void);
 int map_decoder(const char *encoded, char *decoded, int cap);
+int processes_adventure(GameState *game, Level *Level_tower, Player *Nikra, char *line);
+int input_adventure(GameState *game, Level *Level_tower, Player *Nikra, char *line);
 
 
 #endif

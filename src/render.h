@@ -11,6 +11,6 @@ void render_hud(GameState *game, Player *Nikra, Level *Level_tower);
 void render_map(Level *Level_tower, Player *Nikra);
 void render_time_menu();
 void render_inventory_menu();
-
+void render_adventure(GameState *game, Level *Level_tower, Player *Nikra);
 
 #endif

@@ -145,8 +145,8 @@ void diary_write(GameState *game, Level *Level_tower, int mode) {
         printf("Запись успешна");
         fprintf(file, "\n--- ОТЧЕТ О ВЫЛАЗКЕ ---\n");
         fprintf(file, "День: %d | Этаж: %d\n", game->current_day, Level_tower->floor_number); //Костыль. надо поправить
-        fprintf(file, "Добыто ресурсов: %d\n", Nikra->total_resources_gathered);
-        fprintf(file, "Побеждено монстров: %d\n", Nikra->total_monsters_killed);
+        fprintf(file, "Добыто ресурсов: %d\n", Nikra->stats.total_resources_gathered);
+        fprintf(file, "Побеждено монстров: %d\n", Nikra->stats.total_monsters_killed);
         fprintf(file, "-----------------------\n");
     }
     fclose(file);
