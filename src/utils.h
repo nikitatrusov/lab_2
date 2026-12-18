@@ -35,5 +35,8 @@ void diary_write(GameState *game, struct Level *Level_tower, int mode);
 void time_advance_formap(GameState *game);
 int ask_state_menu(char *request);
 void time_sleep(GameState *game, Player *Nikra);
+int save_game(Player *Nikra, GameState *game, char *filename);
+int load_game(Player *Nikra, GameState *game, char *filename);
+
 
 #endif

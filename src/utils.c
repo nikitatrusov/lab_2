@@ -166,3 +166,183 @@ void time_sleep(GameState *game, Player *Nikra) {
     game->current_day++;
     Nikra->cur_stamina=Nikra->max_stamina;
 }
+
+
+int save_game(Player *Nikra, GameState *game, char *filename)
+{
+    FILE *f = fopen(filename, "w");
+    if (!f) { perror("fopen (save)"); return 0; }
+
+    fprintf(f, "# SAVE v1\n");
+
+    /* ---- GameState ---- */
+    fprintf(f, "gs.current_hour=%d\n",    game->current_hour);
+    fprintf(f, "gs.current_day=%d\n",     game->current_day);
+    fprintf(f, "gs.gameState=%d\n",       game->gameState);
+
+    /* ---- Player ---- */
+    fprintf(f, "p.max_health=%d\n",  Nikra->max_health);
+    fprintf(f, "p.cur_health=%d\n",  Nikra->cur_health);
+    fprintf(f, "p.max_stamina=%d\n", Nikra->max_stamina);
+    fprintf(f, "p.cur_stamina=%d\n", Nikra->cur_stamina);
+    fprintf(f, "p.attack=%d\n",      Nikra->attack);
+    fprintf(f, "p.armor=%d\n",       Nikra->armor);
+    fprintf(f, "p.gold=%d\n",        Nikra->gold);
+    fprintf(f, "p.playerX=%d\n",     Nikra->playerX);
+    fprintf(f, "p.playerY=%d\n",     Nikra->playerY);
+    fprintf(f, "p.player_name=%s\n", Nikra->player_name);
+    fprintf(f, "p.last_event=%s\n",  Nikra->last_event);
+
+    /* ---- Statistics ---- */
+    fprintf(f, "p.stats.total_resources_gathered=%d\n", Nikra->stats.total_resources_gathered);
+    fprintf(f, "p.stats.total_boosts_gathered=%d\n",    Nikra->stats.total_boosts_gathered);
+    fprintf(f, "p.stats.total_monsters_killed=%d\n",    Nikra->stats.total_monsters_killed);
+    fprintf(f, "p.stats.total_steps_done=%d\n",         Nikra->stats.total_steps_done);
+    fprintf(f, "p.stats.max_floor_achieved=%d\n",       Nikra->stats.max_floor_achieved);
+    fprintf(f, "p.stats.max_damage_done=%d\n",          Nikra->stats.max_damage_done);
+    fprintf(f, "p.stats.max_damage_got=%d\n",           Nikra->stats.max_damage_got);
+    fprintf(f, "p.stats.min_time_perfloor=%d\n",        Nikra->stats.min_time_perfloor);
+    fprintf(f, "p.stats.time_ingame=%d\n",              Nikra->stats.time_ingame);
+    fprintf(f, "p.stats.start_time=%d\n",               Nikra->stats.start_time);
+    fprintf(f, "p.stats.end_time=%d\n",                 Nikra->stats.end_time);
+
+    fclose(f);
+    return 1;
+}
+
+
+static void trim_nl(char *s)
+{
+    size_t n = strlen(s);
+    while (n > 0 && (s[n - 1] == '\n' || s[n - 1] == '\r'))
+        s[--n] = '\0';
+}
+
+static int parse_item(char *val, Item *it)
+{
+    char *p1 = strchr(val, '|');
+    if (!p1) return 0;
+    char *p2 = strchr(p1 + 1, '|');
+    if (!p2) return 0;
+
+    *p1 = '\0';
+    *p2 = '\0';
+    strncpy(it->name, val, NAME_LEN - 1);
+    it->name[NAME_LEN - 1] = '\0';
+    it->count = atoi(p1 + 1);
+    it->price = atoi(p2 + 1);
+    return 1;
+}
+
+static int parse_effect(char *val, ActiveEffect *e)
+{
+    char *p1 = strchr(val, '|');
+    if (!p1) return 0;
+    char *p2 = strchr(p1 + 1, '|');
+    if (!p2) return 0;
+
+    *p1 = '\0';
+    *p2 = '\0';
+    e->type      = (EffectTypes)atoi(val);
+    e->time_left = atoi(p1 + 1);
+    e->power     = atoi(p2 + 1);
+    return 1;
+}
+
+int load_game(Player *Nikra, GameState *game, char *filename)
+{
+    FILE *f = fopen(filename, "r");
+    if (!f) {
+        perror("fopen (load)");
+        return 0;
+    }
+
+    memset(Nikra, 0, sizeof(*Nikra));
+    memset(game,  0, sizeof(*game));
+
+    int item_idx   = 0;
+    int effect_idx = 0;
+
+    char line[512];
+    while (fgets(line, sizeof(line), f)) {
+        trim_nl(line);
+        if (line[0] == '#' || line[0] == '\0') continue;
+
+        char *eq = strchr(line, '=');
+        if (!eq) continue;
+        *eq = '\0';
+        char *key = line;
+        char *val = eq + 1;
+
+        /* ---------- GameState ---------- */
+        if      (!strcmp(key, "gs.current_hour")) game->current_hour = atoi(val);
+        else if (!strcmp(key, "gs.current_day"))  game->current_day  = atoi(val);
+        else if (!strcmp(key, "gs.gameState"))    game->gameState    = atoi(val);
+        else if (!strcmp(key, "gs.item")) {
+            if (item_idx < MAX_INVENTORY) {
+                if (parse_item(val, &game->inventory[item_idx]))
+                    item_idx++;
+            }
+        }
+
+        /* ---------- Player ---------- */
+        else if (!strcmp(key, "p.max_health"))  Nikra->max_health  = atoi(val);
+        else if (!strcmp(key, "p.cur_health"))  Nikra->cur_health  = atoi(val);
+        else if (!strcmp(key, "p.max_stamina")) Nikra->max_stamina = atoi(val);
+        else if (!strcmp(key, "p.cur_stamina")) Nikra->cur_stamina = atoi(val);
+        else if (!strcmp(key, "p.attack"))      Nikra->attack      = atoi(val);
+        else if (!strcmp(key, "p.armor"))       Nikra->armor       = atoi(val);
+        else if (!strcmp(key, "p.gold"))        Nikra->gold        = atoi(val);
+        else if (!strcmp(key, "p.playerX"))     Nikra->playerX     = atoi(val);
+        else if (!strcmp(key, "p.playerY"))     Nikra->playerY     = atoi(val);
+
+        else if (!strcmp(key, "p.player_name")) {
+            strncpy(Nikra->player_name, val, MAX_USER_NAME_LEN - 1);
+            Nikra->player_name[MAX_USER_NAME_LEN - 1] = '\0';
+        }
+        else if (!strcmp(key, "p.last_event")) {
+            strncpy(Nikra->last_event, val, sizeof(Nikra->last_event) - 1);
+            Nikra->last_event[sizeof(Nikra->last_event) - 1] = '\0';
+        }
+
+        /* ---------- Effects ---------- */
+        else if (!strcmp(key, "p.effect")) {
+            if (effect_idx < MAX_EFFECTS) {
+                if (parse_effect(val, &Nikra->effects[effect_idx]))
+                    effect_idx++;
+            }
+        }
+
+        /* ---------- Statistics ---------- */
+        else if (!strcmp(key, "p.stats.total_resources_gathered"))
+            Nikra->stats.total_resources_gathered = atoi(val);
+        else if (!strcmp(key, "p.stats.total_boosts_gathered"))
+            Nikra->stats.total_boosts_gathered = atoi(val);
+        else if (!strcmp(key, "p.stats.total_monsters_killed"))
+            Nikra->stats.total_monsters_killed = atoi(val);
+        else if (!strcmp(key, "p.stats.total_steps_done"))
+            Nikra->stats.total_steps_done = atoi(val);
+        else if (!strcmp(key, "p.stats.max_floor_achieved"))
+            Nikra->stats.max_floor_achieved = atoi(val);
+        else if (!strcmp(key, "p.stats.max_damage_done"))
+            Nikra->stats.max_damage_done = atoi(val);
+        else if (!strcmp(key, "p.stats.max_damage_got"))
+            Nikra->stats.max_damage_got = atoi(val);
+        else if (!strcmp(key, "p.stats.min_time_perfloor"))
+            Nikra->stats.min_time_perfloor = atoi(val);
+        else if (!strcmp(key, "p.stats.time_ingame"))
+            Nikra->stats.time_ingame = atoi(val);
+        else if (!strcmp(key, "p.stats.start_time"))
+            Nikra->stats.start_time = atoi(val);
+        else if (!strcmp(key, "p.stats.end_time"))
+            Nikra->stats.end_time = atoi(val);
+    }
+
+    fclose(f);
+
+    /* Защита от дурака: базовая валидация */
+    if (Nikra->player_name[0] == '\0' || Nikra->max_health <= 0)
+        return 0;
+
+    return 1;
+}

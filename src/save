@@ -1,0 +1,26 @@
+# SAVE v1
+gs.current_hour=12
+gs.current_day=1
+gs.gameState=0
+p.max_health=100
+p.cur_health=100
+p.max_stamina=1000
+p.cur_stamina=1000
+p.attack=1000
+p.armor=1
+p.gold=0
+p.playerX=5
+p.playerY=5
+p.player_name=la
+p.last_event=
+p.stats.total_resources_gathered=0
+p.stats.total_boosts_gathered=0
+p.stats.total_monsters_killed=0
+p.stats.total_steps_done=0
+p.stats.max_floor_achieved=0
+p.stats.max_damage_done=0
+p.stats.max_damage_got=0
+p.stats.min_time_perfloor=0
+p.stats.time_ingame=0
+p.stats.start_time=0
+p.stats.end_time=0

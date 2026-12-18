@@ -60,6 +60,11 @@ int main() {
             case 5:
                 character_showcase();
                 break;
+            case 6: 
+                render_statistics(Nikra);
+                break;
+            case 7:
+                save_game(Nikra, &game, "save");
             default:
                 break;
         }
