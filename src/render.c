@@ -323,3 +323,5 @@ void render_load_slots_menu(Player *Nikra, GameState *game)
         exit = 1;
     }
 }
+
+

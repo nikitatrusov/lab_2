@@ -13,7 +13,36 @@
 #include <time.h>
 
 
-int main() {
+int try_load_from_arg(GameState *game, int argc, char *argv[])
+{
+    if (argc < 2) return 0;
+
+    printf("Загружаем профиль из файла: %s\n", argv[1]);
+
+    if (!file_exists(argv[1])) {
+        printf("Ошибка: файл '%s' не найден.\n", argv[1]);
+        return 0;
+    }
+
+    if (Nikra == NULL) {
+        Nikra = malloc(sizeof(Player));
+        if (!Nikra) return 0;
+        memset(Nikra, 0, sizeof(Player));
+    }
+
+    if (!load_game(Nikra, game, argv[1])) {
+        printf("Ошибка: не удалось загрузить профиль из '%s'.\n", argv[1]);
+        free(Nikra);
+        Nikra = NULL;
+        return 0;
+    }
+
+    printf("Профиль '%s' успешно загружен.\n", Nikra->player_name);
+    return 1;
+}
+
+
+int main(int argc, char *argv[]) {
     int gameState = 0;
     int activeCall;
     srand(time(NULL));
@@ -23,7 +52,19 @@ int main() {
     SetConsoleOutputCP(65001); // Вывод в UTF-8
 
     item_catalog_reader();
-    character_creation();
+
+    int loaded = try_load_from_arg(&game, argc, argv);
+    
+    if (!loaded) {
+        character_creation();
+        if (!Nikra) {
+            fprintf(stderr, "Ошибка: не удалось выделить память\n");
+            return 1;
+        }  
+        if (Nikra->player_name[0] == '\0') {
+            strncpy(Nikra->player_name, "Безымянный", MAX_USER_NAME_LEN - 1);
+        }
+    }
 
     while (gameState == 0) {
 

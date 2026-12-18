@@ -350,18 +350,28 @@ int file_exists(const char *path)
 }
 
 
-int is_slot_occupied(int slot)
-{
-    char path[64];
-    slot_path(slot, path, sizeof(path));
-    return file_exists(path);
-}
-
-
 int confirm_overwrite(int slot)
 {
-    (void)slot;
-    return 1; 
+    SaveSlotInfo info;
+    if (!save_slot_info(slot, &info)) {
+        return 1; /* слот пуст — перезаписывать нечего */
+    }
+
+    printf("\n--- Ячейка %d занята ---\n", slot);
+    printf("Персонаж: %s\n", info.name);
+    printf("День: %d, Час: %d\n", info.day, info.hour);
+    printf("Золото: %d\n", info.gold);
+    printf("Время в игре: %d сек\n", info.time_ingame);
+    printf("------------------------\n");
+
+    char answer[32] = {0};
+    failsafe_sys_russian("Перезаписать сохранение? (y/n): ", answer, sizeof(answer));
+
+    if (strcmp(answer, "y") == 0 || strcmp(answer, "Y") == 0 ||
+        strcmp(answer, "д") == 0 || strcmp(answer, "Д") == 0)
+        return 1;
+
+    return 0;
 }
 
 
@@ -418,9 +428,9 @@ int save_slot_info(int slot, SaveSlotInfo *info)
     return 1;
 }
 
-/* Занята ли ячейка (файл есть и валиден) */
 int is_slot_occupied(int slot)
 {
-    SaveSlotInfo info;
-    return save_slot_info(slot, &info);
+    char path[64];
+    slot_path(slot, path, sizeof(path));
+    return file_exists(path);
 }

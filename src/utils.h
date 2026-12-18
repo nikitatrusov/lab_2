@@ -51,6 +51,11 @@ int confirm_overwrite(int slot);
 int is_slot_occupied(int slot);
 int file_exists(const char *path);
 void slot_path(int slot, char *out, size_t out_size);
+void slot_path(int slot, char *out, size_t out_size);
+int  file_exists(const char *path);
+int  save_slot_info(int slot, SaveSlotInfo *info);
+int  is_slot_occupied(int slot);
+int  confirm_overwrite(int slot);
 
 
 #endif
