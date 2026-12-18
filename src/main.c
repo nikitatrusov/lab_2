@@ -64,7 +64,8 @@ int main() {
                 render_statistics(Nikra);
                 break;
             case 7:
-                save_game(Nikra, &game, "save");
+                render_save_menu(Nikra, &game);
+                break;
             default:
                 break;
         }

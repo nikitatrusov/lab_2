@@ -8,6 +8,7 @@
 #define MAX_USER_NAME_LEN 64
 #define MAX_INV_SIZE 10
 #define DIFFICULTY_MULTIPLIER 1.2f
+#define SAVE_SLOTS_COUNT 3
 
 
 typedef struct {

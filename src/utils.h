@@ -21,6 +21,16 @@ typedef struct GameState{
 } GameState;
 
 
+typedef struct {
+    int  occupied;          /* 1 — файл есть и валиден, 0 — пусто */
+    char name[MAX_USER_NAME_LEN];
+    int  day;
+    int  hour;
+    int  gold;
+    int  time_ingame;
+} SaveSlotInfo;
+
+
 struct Level;
 extern char user_name[MAX_USER_NAME_LEN];
 
@@ -37,6 +47,10 @@ int ask_state_menu(char *request);
 void time_sleep(GameState *game, Player *Nikra);
 int save_game(Player *Nikra, GameState *game, char *filename);
 int load_game(Player *Nikra, GameState *game, char *filename);
+int confirm_overwrite(int slot);
+int is_slot_occupied(int slot);
+int file_exists(const char *path);
+void slot_path(int slot, char *out, size_t out_size);
 
 
 #endif

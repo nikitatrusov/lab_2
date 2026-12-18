@@ -199,3 +199,127 @@ void render_statistics(Player *Nikra) {
            Nikra->stats.time_ingame / 60, Nikra->stats.time_ingame % 60);
     printf("========================================\n\n");
 }
+
+
+void render_save_menu(Player *Nikra, GameState *game) 
+{
+    int exit = 0;
+
+    while (!exit) {
+        printf("\n \n====== Сохранение и загрузка =====\n"
+               "[0] Назад\n"
+               "[1] Сохранить персонажа\n"
+               "[2] Загрузить персонажа\n"
+               "\n \n");
+
+        int choice = ask_state_menu("Выбери действие: ");
+
+        switch (choice) {
+        case 0:
+            exit = 1;
+            break;
+        case 1:
+            render_save_slots_menu(Nikra, game);
+            break;
+        case 2:
+            render_load_slots_menu(Nikra, game);
+            break;
+        default:
+            printf("Неверный выбор.\n");
+            break;
+        }
+    }
+}
+
+
+void render_save_slots_menu(Player *Nikra, GameState *game)
+{
+    int exit = 0;
+    char path[64];
+
+    while (!exit) {
+        printf("\n \n====== Сохранение: выбор ячейки =====\n");
+        printf("[0] Назад\n");
+        for (int s = 1; s <= SAVE_SLOTS_COUNT; s++) {
+            SaveSlotInfo info;
+            if (save_slot_info(s, &info)) {
+                printf("[%d] Ячейка %d — %s (день %d, час %d, золото %d)\n",
+                       s, s, info.name, info.day, info.hour, info.gold);
+            } else {
+                printf("[%d] Ячейка %d — ПУСТО\n", s, s);
+            }
+        }
+        printf("\n \n");
+
+        int choice = ask_state_menu("Выбери ячейку для сохранения: ");
+
+        if (choice == 0) {
+            exit = 1;
+            continue;
+        }
+        if (choice < 1 || choice > SAVE_SLOTS_COUNT) {
+            printf("Неверный выбор.\n");
+            continue;
+        }
+
+        if (!confirm_overwrite(choice)) {
+            printf("Сохранение отменено.\n");
+            continue;
+        }
+
+        slot_path(choice, path, sizeof(path));
+        if (save_game(Nikra, game, path)) {
+            printf("Персонаж '%s' сохранён в %s\n", Nikra->player_name, path);
+        } else {
+            printf("Ошибка: не удалось сохранить в %s\n", path);
+        }
+    }
+}
+
+
+void render_load_slots_menu(Player *Nikra, GameState *game)
+{
+    int exit = 0;
+    char path[64];
+
+    while (!exit) {
+        printf("\n \n====== Загрузка: выбор ячейки =====\n");
+        printf("[0] Назад\n");
+        for (int s = 1; s <= SAVE_SLOTS_COUNT; s++) {
+            SaveSlotInfo info;
+            if (save_slot_info(s, &info)) {
+                printf("[%d] Ячейка %d — %s (день %d, час %d, золото %d)\n",
+                       s, s, info.name, info.day, info.hour, info.gold);
+            } else {
+                printf("[%d] Ячейка %d — ПУСТО\n", s, s);
+            }
+        }
+        printf("\n \n");
+
+        int choice = ask_state_menu("Выбери ячейку для загрузки: ");
+
+        if (choice == 0) {
+            exit = 1;
+            continue;
+        }
+        if (choice < 1 || choice > SAVE_SLOTS_COUNT) {
+            printf("Неверный выбор.\n");
+            continue;
+        }
+
+        slot_path(choice, path, sizeof(path));
+        if (!is_slot_occupied(choice)) {
+            printf("Ошибка: ячейка %d пуста (файл '%s' не найден или повреждён).\n",
+                   choice, path);
+            continue;
+        }
+
+        if (!load_game(Nikra, game, path)) {
+            printf("Ошибка: не удалось загрузить %s\n", path);
+            continue;
+        }
+
+        printf("Персонаж '%s' загружен из %s\n", Nikra->player_name, path);
+        exit = 1;
+    }
+}

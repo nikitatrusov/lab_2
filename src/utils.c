@@ -168,17 +168,34 @@ void time_sleep(GameState *game, Player *Nikra) {
 }
 
 
+static void trim_nl(char *s)
+{
+    size_t n = strlen(s);
+    while (n > 0 && (s[n - 1] == '\n' || s[n - 1] == '\r'))
+        s[--n] = '\0';
+}
+
+
+/* ---- Сохранение ---- */
 int save_game(Player *Nikra, GameState *game, char *filename)
 {
     FILE *f = fopen(filename, "w");
-    if (!f) { perror("fopen (save)"); return 0; }
+    if (!f) {
+        perror("fopen (save)");
+        return 0;
+    }
 
     fprintf(f, "# SAVE v1\n");
 
     /* ---- GameState ---- */
-    fprintf(f, "gs.current_hour=%d\n",    game->current_hour);
-    fprintf(f, "gs.current_day=%d\n",     game->current_day);
-    fprintf(f, "gs.gameState=%d\n",       game->gameState);
+    fprintf(f, "gs.current_hour=%d\n", game->current_hour);
+    fprintf(f, "gs.current_day=%d\n",  game->current_day);
+    fprintf(f, "gs.gameState=%d\n",    game->gameState);
+
+    /* Инвентарь: сохраняем все MAX_INV_SIZE слотов (ID предметов) */
+    for (int i = 0; i < MAX_INV_SIZE; i++) {
+        fprintf(f, "gs.item=%d\n", game->inventory[i]);
+    }
 
     /* ---- Player ---- */
     fprintf(f, "p.max_health=%d\n",  Nikra->max_health);
@@ -192,6 +209,14 @@ int save_game(Player *Nikra, GameState *game, char *filename)
     fprintf(f, "p.playerY=%d\n",     Nikra->playerY);
     fprintf(f, "p.player_name=%s\n", Nikra->player_name);
     fprintf(f, "p.last_event=%s\n",  Nikra->last_event);
+
+    /* ---- Effects ---- */
+    for (int i = 0; i < MAX_EFFECTS; i++) {
+        fprintf(f, "p.effect=%d|%d|%d\n",
+                (int)Nikra->effects[i].type,
+                Nikra->effects[i].time_left,
+                Nikra->effects[i].power);
+    }
 
     /* ---- Statistics ---- */
     fprintf(f, "p.stats.total_resources_gathered=%d\n", Nikra->stats.total_resources_gathered);
@@ -210,45 +235,7 @@ int save_game(Player *Nikra, GameState *game, char *filename)
     return 1;
 }
 
-
-static void trim_nl(char *s)
-{
-    size_t n = strlen(s);
-    while (n > 0 && (s[n - 1] == '\n' || s[n - 1] == '\r'))
-        s[--n] = '\0';
-}
-
-static int parse_item(char *val, Item *it)
-{
-    char *p1 = strchr(val, '|');
-    if (!p1) return 0;
-    char *p2 = strchr(p1 + 1, '|');
-    if (!p2) return 0;
-
-    *p1 = '\0';
-    *p2 = '\0';
-    strncpy(it->name, val, NAME_LEN - 1);
-    it->name[NAME_LEN - 1] = '\0';
-    it->count = atoi(p1 + 1);
-    it->price = atoi(p2 + 1);
-    return 1;
-}
-
-static int parse_effect(char *val, ActiveEffect *e)
-{
-    char *p1 = strchr(val, '|');
-    if (!p1) return 0;
-    char *p2 = strchr(p1 + 1, '|');
-    if (!p2) return 0;
-
-    *p1 = '\0';
-    *p2 = '\0';
-    e->type      = (EffectTypes)atoi(val);
-    e->time_left = atoi(p1 + 1);
-    e->power     = atoi(p2 + 1);
-    return 1;
-}
-
+/* ---- Загрузка ---- */
 int load_game(Player *Nikra, GameState *game, char *filename)
 {
     FILE *f = fopen(filename, "r");
@@ -279,9 +266,13 @@ int load_game(Player *Nikra, GameState *game, char *filename)
         else if (!strcmp(key, "gs.current_day"))  game->current_day  = atoi(val);
         else if (!strcmp(key, "gs.gameState"))    game->gameState    = atoi(val);
         else if (!strcmp(key, "gs.item")) {
-            if (item_idx < MAX_INVENTORY) {
-                if (parse_item(val, &game->inventory[item_idx]))
-                    item_idx++;
+            if (item_idx < MAX_INV_SIZE) {
+                int id = atoi(val);
+                if (id >= 0 && id < MAX_ITEMS_INGAME)
+                    game->inventory[item_idx] = id;
+                else
+                    game->inventory[item_idx] = 0; /* некорректный ID → пустой слот */
+                item_idx++;
             }
         }
 
@@ -305,13 +296,7 @@ int load_game(Player *Nikra, GameState *game, char *filename)
             Nikra->last_event[sizeof(Nikra->last_event) - 1] = '\0';
         }
 
-        /* ---------- Effects ---------- */
-        else if (!strcmp(key, "p.effect")) {
-            if (effect_idx < MAX_EFFECTS) {
-                if (parse_effect(val, &Nikra->effects[effect_idx]))
-                    effect_idx++;
-            }
-        }
+
 
         /* ---------- Statistics ---------- */
         else if (!strcmp(key, "p.stats.total_resources_gathered"))
@@ -340,9 +325,102 @@ int load_game(Player *Nikra, GameState *game, char *filename)
 
     fclose(f);
 
-    /* Защита от дурака: базовая валидация */
-    if (Nikra->player_name[0] == '\0' || Nikra->max_health <= 0)
+    
+    if (Nikra->player_name[0] == '\0' || Nikra->max_health <= 0) {
+        fprintf(stderr, "Ошибка: файл сохранения повреждён или неполон.\n");
         return 0;
+    }
 
     return 1;
+}
+
+
+
+void slot_path(int slot, char *out, size_t out_size)
+{
+    snprintf(out, out_size, "save_%d.txt", slot);
+}
+
+int file_exists(const char *path)
+{
+    FILE *f = fopen(path, "r");
+    if (!f) return 0;
+    fclose(f);
+    return 1;
+}
+
+
+int is_slot_occupied(int slot)
+{
+    char path[64];
+    slot_path(slot, path, sizeof(path));
+    return file_exists(path);
+}
+
+
+int confirm_overwrite(int slot)
+{
+    (void)slot;
+    return 1; 
+}
+
+
+static void trim_nl_slot(char *s)
+{
+    size_t n = strlen(s);
+    while (n > 0 && (s[n - 1] == '\n' || s[n - 1] == '\r'))
+        s[--n] = '\0';
+}
+
+\
+int save_slot_info(int slot, SaveSlotInfo *info)
+{
+    memset(info, 0, sizeof(*info));
+
+    char path[64];
+    slot_path(slot, path, sizeof(path));
+
+    FILE *f = fopen(path, "r");
+    if (!f) return 0;
+
+    char line[512];
+    int has_name = 0, has_hp = 0;
+
+    while (fgets(line, sizeof(line), f)) {
+        trim_nl_slot(line);
+        if (line[0] == '#' || line[0] == '\0') continue;
+
+        char *eq = strchr(line, '=');
+        if (!eq) continue;
+        *eq = '\0';
+        char *key = line;
+        char *val = eq + 1;
+
+        if (!strcmp(key, "p.player_name")) {
+            strncpy(info->name, val, MAX_USER_NAME_LEN - 1);
+            info->name[MAX_USER_NAME_LEN - 1] = '\0';
+            has_name = 1;
+        }
+        else if (!strcmp(key, "p.max_health")) {
+            has_hp = atoi(val) > 0;
+        }
+        else if (!strcmp(key, "gs.current_day"))  info->day = atoi(val);
+        else if (!strcmp(key, "gs.current_hour")) info->hour = atoi(val);
+        else if (!strcmp(key, "p.gold"))          info->gold = atoi(val);
+        else if (!strcmp(key, "p.stats.time_ingame")) info->time_ingame = atoi(val);
+    }
+
+    fclose(f);
+
+    if (!has_name || !has_hp) return 0;
+
+    info->occupied = 1;
+    return 1;
+}
+
+/* Занята ли ячейка (файл есть и валиден) */
+int is_slot_occupied(int slot)
+{
+    SaveSlotInfo info;
+    return save_slot_info(slot, &info);
 }
