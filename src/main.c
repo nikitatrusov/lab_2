@@ -4,7 +4,7 @@
 #include "interactions.h"
 #include "render.h"
 #include "inventory.h"
-
+#include "achievements.h"
 
 #include <stdlib.h>
 #include <windows.h>
@@ -66,7 +66,10 @@ int main(int argc, char *argv[]) {
         }
     }
 
+    time_t session_start = time(NULL);
+
     while (gameState == 0) {
+        check_achievements(Nikra);
 
         //Меню действий
         printf("\n \n====== Меню =====\n"
@@ -93,7 +96,7 @@ int main(int argc, char *argv[]) {
                 render_time_menu();
                 break;
             case 3:
-                render_character_menu(Nikra);
+                render_character_menu(Nikra, &session_start);
                 break;
             case 4:
                 begin_journey(&Level_tower, Nikra, &game);
@@ -102,10 +105,10 @@ int main(int argc, char *argv[]) {
                 character_showcase();
                 break;
             case 6: 
-                render_statistics(Nikra);
+                render_statistics(Nikra, &session_start);
                 break;
             case 7:
-                render_save_menu(Nikra, &game);
+                render_save_menu(Nikra, &game, &session_start);
                 break;
             default:
                 break;

@@ -87,6 +87,8 @@ void read_map(void);
 int map_decoder(const char *encoded, char *decoded, int cap);
 int processes_adventure(GameState *game, Level *Level_tower, Player *Nikra, char *line);
 int input_adventure(GameState *game, Level *Level_tower, Player *Nikra, char *line);
+void start_floor_timer(Player *Nikra);
+void stop_floor_timer(Player *Nikra);
 
 
 #endif

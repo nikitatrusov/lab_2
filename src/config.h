@@ -9,6 +9,7 @@
 #define MAX_INV_SIZE 10
 #define DIFFICULTY_MULTIPLIER 1.2f
 #define SAVE_SLOTS_COUNT 3
+#define MAX_ACHIEVEMENTS 10
 
 
 typedef struct {

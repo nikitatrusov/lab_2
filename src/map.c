@@ -25,6 +25,28 @@ Level Level_tower = {
 const SpawnProfile PROFILE_TOWER = { 10, 5, 2, 3, 5 };
 
 
+void start_floor_timer(Player *Nikra) {
+    Nikra->stats.floor_start_time = (int)time(NULL);
+    Nikra->stats.current_floor_time = 0;
+}
+
+
+void stop_floor_timer(Player *Nikra) {
+    int now = (int)time(NULL);
+
+    int elapsed = now - Nikra->stats.floor_start_time;
+
+    Nikra->stats.current_floor_time += elapsed;
+
+    if (Nikra->stats.min_time_perfloor == 0 ||
+        Nikra->stats.current_floor_time < Nikra->stats.min_time_perfloor) {
+
+        Nikra->stats.min_time_perfloor =
+            Nikra->stats.current_floor_time;
+    }
+}
+
+
 int journey_check(GameState game, Player *Nikra) {
     if (Nikra == NULL) {
         printf("Создай персонажа прежде чем идти в поход\n");
@@ -224,7 +246,7 @@ int move_check(Level *Level_tower, Direction dir, Player *Nikra) {
 
 void begin_journey(Level *Level_tower, Player *Nikra, GameState *game) {
 
-    Nikra->stats.start_time = (int)time(NULL); 
+    start_floor_timer(Nikra);
 
     if (journey_check(*game, Nikra) == 0) {
         return;
@@ -244,10 +266,12 @@ void begin_journey(Level *Level_tower, Player *Nikra, GameState *game) {
     while (1) {
         render_adventure(game, Level_tower, Nikra);
         if (input_adventure(game, Level_tower, Nikra, line) == 1) {
+            stop_floor_timer(Nikra);
             return;
         }
 
         if (processes_adventure(game, Level_tower, Nikra, line) == 1) {
+            stop_floor_timer(Nikra);
             return;
         }
     }

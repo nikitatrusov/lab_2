@@ -14,7 +14,7 @@ int check_stairs(Level *level, Player *Nikra, GameState *game) {
     char here = level->mapLocation[Nikra->playerY][Nikra->playerX];
 
     if (here == 'U') {
-
+        stop_floor_timer(Nikra);
         Nikra->cur_stamina = Nikra->cur_stamina-4;
         time_advance_formap(game);
 
@@ -26,6 +26,7 @@ int check_stairs(Level *level, Player *Nikra, GameState *game) {
         Nikra->playerY = level->height / 2;
         if (generate_map(level, Nikra) != 0) return -1;
         level->floor_number++;
+        start_floor_timer(Nikra);
 
         if (Level_tower.floor_number > Nikra->stats.max_floor_achieved) {
             Nikra->stats.max_floor_achieved = Level_tower.floor_number;
@@ -36,10 +37,12 @@ int check_stairs(Level *level, Player *Nikra, GameState *game) {
 
     if (here == 'D') {
         if (level->floor_number == 1) {
+            stop_floor_timer(Nikra);
             return 2;   // вышел из башни
         }
         level->floor_number--;
         if (generate_map(level, Nikra) != 0) return -1;
+        start_floor_timer(Nikra);
         // игрок начинает на новой U
         for (int y = 1; y < level->height - 1; y++)
             for (int x = 1; x < level->width - 1; x++)

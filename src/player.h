@@ -5,6 +5,7 @@
 #include "inventory.h"
 #include "interactions.h"
 #include "effects.h"
+#include "config.h"
 
 
 typedef struct Statistics{
@@ -19,6 +20,8 @@ typedef struct Statistics{
     int time_ingame;
     int start_time;
     int end_time;
+    int floor_start_time;
+    int current_floor_time;
 } Statistics;
 
 
@@ -35,6 +38,7 @@ typedef struct Player{
     char player_name[MAX_USER_NAME_LEN];
     ActiveEffect effects[MAX_EFFECTS];
     Statistics stats;
+    int achievements[MAX_ACHIEVEMENTS]
 } Player;
 
 

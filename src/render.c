@@ -5,7 +5,7 @@
 #include "player.h"
 #include "map.h"
 #include "utils.h"
-
+#include "achievements.h"
 
 #include <stdio.h>
 
@@ -147,7 +147,7 @@ void render_inventory_menu() {
 }
 
 
-void render_character_menu(Player *Nikra) {
+void render_character_menu(Player *Nikra, time_t *session_start) {
     int subCall, exit = 0;
 
     while (exit == 0) {
@@ -170,7 +170,7 @@ void render_character_menu(Player *Nikra) {
                 character_showcase();
                 break;
             case 2:
-                render_statistics(Nikra);
+                render_statistics(Nikra, session_start);
                 break;
             case 3: 
                 character_creation();
@@ -182,7 +182,7 @@ void render_character_menu(Player *Nikra) {
 }
 
 
-void render_statistics(Player *Nikra) {
+void render_statistics(Player *Nikra, time_t *session_start) {
     printf("\n========================================\n");
     printf("         СТАТИСТИКА ПРИКЛЮЧЕНИЙ         \n");
     printf("========================================\n");
@@ -194,14 +194,20 @@ void render_statistics(Player *Nikra) {
     printf(" Макс. достигнутый этаж:  %2d\n", Nikra->stats.max_floor_achieved);
     printf(" Макс. нанесенный урон:   %4d\n", Nikra->stats.max_damage_done);
     printf(" Макс. полученный урон:   %4d\n", Nikra->stats.max_damage_got);
-    printf(" Мин. время на этаж:      %2d мин.\n", Nikra->stats.min_time_perfloor);
-    printf(" Всего времени в игре:    %2d ч. %2d мин.\n", 
-           Nikra->stats.time_ingame / 60, Nikra->stats.time_ingame % 60);
+    printf(" Мин. время на этаж:      %02d мин. %02d сек.\n",
+       Nikra->stats.min_time_perfloor / 60,
+       Nikra->stats.min_time_perfloor % 60);
+
+    printf(" Всего времени в игре:    %02d ч. %02d мин. %02d сек.\n",
+       Nikra->stats.time_ingame / 3600,
+       (Nikra->stats.time_ingame % 3600) / 60,
+       Nikra->stats.time_ingame % 60);
+    render_achievements(Nikra);
     printf("========================================\n\n");
 }
 
 
-void render_save_menu(Player *Nikra, GameState *game) 
+void render_save_menu(Player *Nikra, GameState *game, time_t *session_start) 
 {
     int exit = 0;
 
@@ -219,10 +225,10 @@ void render_save_menu(Player *Nikra, GameState *game)
             exit = 1;
             break;
         case 1:
-            render_save_slots_menu(Nikra, game);
+            render_save_slots_menu(Nikra, game, session_start);
             break;
         case 2:
-            render_load_slots_menu(Nikra, game);
+            render_load_slots_menu(Nikra, game, session_start);
             break;
         default:
             printf("Неверный выбор.\n");
@@ -232,7 +238,7 @@ void render_save_menu(Player *Nikra, GameState *game)
 }
 
 
-void render_save_slots_menu(Player *Nikra, GameState *game)
+void render_save_slots_menu(Player *Nikra, GameState *game, time_t *session_start)
 {
     int exit = 0;
     char path[64];
@@ -268,16 +274,24 @@ void render_save_slots_menu(Player *Nikra, GameState *game)
         }
 
         slot_path(choice, path, sizeof(path));
+
+        time_t now = time(NULL);
+        int elapsed = (int)(now - *session_start);
+
+        Nikra->stats.time_ingame += elapsed;
+
         if (save_game(Nikra, game, path)) {
+            *session_start = now;
             printf("Персонаж '%s' сохранён в %s\n", Nikra->player_name, path);
         } else {
+            Nikra->stats.time_ingame -= elapsed;
             printf("Ошибка: не удалось сохранить в %s\n", path);
         }
     }
 }
 
 
-void render_load_slots_menu(Player *Nikra, GameState *game)
+void render_load_slots_menu(Player *Nikra, GameState *game, time_t *session_start)
 {
     int exit = 0;
     char path[64];
@@ -318,6 +332,8 @@ void render_load_slots_menu(Player *Nikra, GameState *game)
             printf("Ошибка: не удалось загрузить %s\n", path);
             continue;
         }
+
+        *session_start = time(NULL);
 
         printf("Персонаж '%s' загружен из %s\n", Nikra->player_name, path);
         exit = 1;

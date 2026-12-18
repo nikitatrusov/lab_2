@@ -230,6 +230,13 @@ int save_game(Player *Nikra, GameState *game, char *filename)
     fprintf(f, "p.stats.time_ingame=%d\n",              Nikra->stats.time_ingame);
     fprintf(f, "p.stats.start_time=%d\n",               Nikra->stats.start_time);
     fprintf(f, "p.stats.end_time=%d\n",                 Nikra->stats.end_time);
+    fprintf(f, "p.stats.floor_start_time=%d\n",         Nikra->stats.floor_start_time);
+    fprintf(f, "p.stats.current_floor_time=%d\n",       Nikra->stats.current_floor_time);
+
+    fprintf(f, "p.achievements=");
+    for (int i = 0; i < MAX_ACHIEVEMENTS; i++)
+        fprintf(f, "%d ", Nikra->achievements[i]);
+    fprintf(f, "\n");
 
     fclose(f);
     return 1;
@@ -295,7 +302,11 @@ int load_game(Player *Nikra, GameState *game, char *filename)
             strncpy(Nikra->last_event, val, sizeof(Nikra->last_event) - 1);
             Nikra->last_event[sizeof(Nikra->last_event) - 1] = '\0';
         }
-
+        else if (!strcmp(key, "p.achievements")) {
+            char *t = val;
+            for (int i = 0; i < MAX_ACHIEVEMENTS; i++)
+                Nikra->achievements[i] = (int)strtol(t, &t, 10);
+        }
 
 
         /* ---------- Statistics ---------- */
@@ -321,6 +332,10 @@ int load_game(Player *Nikra, GameState *game, char *filename)
             Nikra->stats.start_time = atoi(val);
         else if (!strcmp(key, "p.stats.end_time"))
             Nikra->stats.end_time = atoi(val);
+        else if (!strcmp(key, "p.stats.floor_start_time"))
+            Nikra->stats.floor_start_time = atoi(val);
+        else if (!strcmp(key, "p.stats.current_floor_time"))
+            Nikra->stats.current_floor_time = atoi(val);
     }
 
     fclose(f);
@@ -382,7 +397,7 @@ static void trim_nl_slot(char *s)
         s[--n] = '\0';
 }
 
-\
+
 int save_slot_info(int slot, SaveSlotInfo *info)
 {
     memset(info, 0, sizeof(*info));
