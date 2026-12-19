@@ -3,3 +3,4 @@
 *output.txt
 *.o
 .vscode/
+save_*.txt
