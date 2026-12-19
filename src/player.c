@@ -21,7 +21,7 @@ void character_creation() {
         if (strcmp(answer, "да") == 0 || strcmp(answer, "yes") == 0) {
             printf("Освобождаем память по адресу: %p\n", (void*)Nikra);
             printf("Статистика вашего старого персонажа: \n \n");
-            render_statistics(Nikra);
+            render_statistics_old(Nikra);
             free(Nikra);
             Nikra = NULL; 
         }
@@ -39,6 +39,7 @@ void character_creation() {
             exit(1);
         }
     }
+    memset(Nikra, 0, sizeof(Player));
 
     printf("Память успешно выделена\n");
 

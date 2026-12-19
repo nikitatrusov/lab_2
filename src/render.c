@@ -183,6 +183,11 @@ void render_character_menu(Player *Nikra, time_t *session_start) {
 
 
 void render_statistics(Player *Nikra, time_t *session_start) {
+    int current_time = Nikra->stats.time_ingame;
+
+    if (session_start != NULL) {
+        current_time += (int)(time(NULL) - *session_start);
+    }
     printf("\n========================================\n");
     printf("         СТАТИСТИКА ПРИКЛЮЧЕНИЙ         \n");
     printf("========================================\n");
@@ -199,11 +204,16 @@ void render_statistics(Player *Nikra, time_t *session_start) {
        Nikra->stats.min_time_perfloor % 60);
 
     printf(" Всего времени в игре:    %02d ч. %02d мин. %02d сек.\n",
-       Nikra->stats.time_ingame / 3600,
-       (Nikra->stats.time_ingame % 3600) / 60,
-       Nikra->stats.time_ingame % 60);
+       current_time / 3600,
+       (current_time % 3600) / 60,
+       current_time % 60);
     render_achievements(Nikra);
     printf("========================================\n\n");
+}
+
+
+void render_statistics_old(Player *Nikra) {
+    render_statistics(Nikra, NULL);
 }
 
 
