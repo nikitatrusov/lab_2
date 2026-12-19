@@ -250,6 +250,28 @@ int load_game(Player *Nikra, GameState *game, char *filename)
         perror("fopen (load)");
         return 0;
     }
+    char line[512];
+    int corruption_check_health = 0;
+    char corruption_check_name[64];
+    while (fgets(line, sizeof(line), f)) {
+        trim_nl(line);
+        if (line[0] == '#' || line[0] == '\0') continue;
+
+        char *eq = strchr(line, '=');
+        if (!eq) continue;
+        *eq = '\0';
+        char *key = line;
+        char *val = eq + 1;
+        if (!strcmp(key, "p.max_health"))  corruption_check_health  = atoi(val);
+                else if (!strcmp(key, "p.player_name")) {
+                    strncpy(Nikra->player_name, val, MAX_USER_NAME_LEN - 1);
+                    Nikra->player_name[MAX_USER_NAME_LEN - 1] = '\0';
+                }
+        if (corruption_check_name[0] == '\0' || corruption_check_health <= 0) {
+            fprintf(stderr, "Ошибка: файл сохранения повреждён или неполон.\n");
+            return 0;
+        }
+    }
 
     memset(Nikra, 0, sizeof(*Nikra));
     memset(game,  0, sizeof(*game));
@@ -257,7 +279,7 @@ int load_game(Player *Nikra, GameState *game, char *filename)
     int item_idx   = 0;
     int effect_idx = 0;
 
-    char line[512];
+
     while (fgets(line, sizeof(line), f)) {
         trim_nl(line);
         if (line[0] == '#' || line[0] == '\0') continue;
@@ -340,11 +362,6 @@ int load_game(Player *Nikra, GameState *game, char *filename)
 
     fclose(f);
 
-    
-    if (Nikra->player_name[0] == '\0' || Nikra->max_health <= 0) {
-        fprintf(stderr, "Ошибка: файл сохранения повреждён или неполон.\n");
-        return 0;
-    }
 
     return 1;
 }
